@@ -64,10 +64,17 @@ def _is_list(value: object) -> TypeGuard[list[object]]:
 def _as_dict(value: object) -> JsonDict:
     if not _is_mapping(value):
         return {}
+    return {key: item for key, item in value.items() if isinstance(key, str)}
+
+
+def _responses(operation: JsonDict) -> JsonDict:
+    responses = operation.get("responses")
+    if not _is_mapping(responses):
+        return {}
     return {
-        str(key): item
-        for key, item in value.items()
-        if isinstance(key, str) or (isinstance(key, int) and not isinstance(key, bool))
+        str(status): item
+        for status, item in responses.items()
+        if isinstance(status, str) or (isinstance(status, int) and not isinstance(status, bool))
     }
 
 
@@ -150,7 +157,7 @@ def _parameters(
 
 
 def _response_shape(operation: JsonDict) -> str:
-    responses = _as_dict(operation.get("responses"))
+    responses = _responses(operation)
     for status in ("200", "201", "202"):
         response = _as_dict(responses.get(status))
         if response:
@@ -190,7 +197,7 @@ def _prohibited(method: str, path: str) -> bool:
 
 
 def _charges(operation: JsonDict) -> bool:
-    responses = _as_dict(operation.get("responses"))
+    responses = _responses(operation)
     return "x-payment-info" in operation or "402" in responses
 
 
