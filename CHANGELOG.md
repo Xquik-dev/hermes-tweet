@@ -7,7 +7,7 @@ Earlier releases are listed on the
 
 - The catalog lists 182 endpoints from the current API spec, up from 102.
 - 30 endpoints that charge credits no longer show as free.
-- The catalog leaves out OAuth, API key and connect link calls.
+- The catalog drops the draw and extraction export downloads. Call them directly over REST.
 - An extraction results page holds up to 10,000 results.
 - The compatibility check covers Hermes Agent v0.23.5.
 
