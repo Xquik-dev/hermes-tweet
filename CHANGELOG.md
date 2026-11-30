@@ -3,6 +3,14 @@
 Earlier releases are listed on the
 [GitHub releases page](https://github.com/Xquik-dev/hermes-tweet/releases).
 
+## 0.1.17
+
+- The catalog lists 182 endpoints from the current API spec, up from 102.
+- 30 endpoints that charge credits no longer show as free.
+- The catalog leaves out OAuth, API key and connect link calls.
+- An extraction results page holds up to 10,000 results.
+- The compatibility check covers Hermes Agent v0.23.5.
+
 ## 0.1.16
 
 - Verified on Hermes Agent v0.22.0. The plugin installs, enables and loads its
