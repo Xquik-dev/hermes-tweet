@@ -7,13 +7,13 @@ cd "$(dirname "$0")/.."
 repository="Xquik-dev/hermes-tweet"
 status_context="xquik-local-checks"
 python_version="3.12"
-compat_token="${HERMES_COMPAT_GITHUB_TOKEN:-}"
-status_token="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
+compat_token=${HERMES_COMPAT_GITHUB_TOKEN:-}
+status_token=${GH_TOKEN:-${GITHUB_TOKEN:-}}
 unset HERMES_COMPAT_GITHUB_TOKEN GITHUB_TOKEN GH_TOKEN
 
 github() {
   if [[ -n "$status_token" ]]; then
-    GH_TOKEN="$status_token" gh "$@"
+    GH_TOKEN=$status_token gh "$@"
   else
     gh "$@"
   fi
@@ -99,7 +99,7 @@ run_locked() {
 
 check_compatibility() {
   if [[ -n "$compat_token" ]]; then
-    GITHUB_TOKEN="$compat_token" run_locked python scripts/check_hermes_agent_compat.py
+    GITHUB_TOKEN=$compat_token run_locked python scripts/check_hermes_agent_compat.py
   else
     run_locked python scripts/check_hermes_agent_compat.py
   fi
