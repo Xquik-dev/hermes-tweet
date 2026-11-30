@@ -233,10 +233,49 @@ def test_build_defaults_empty_metadata(tmp_path: Path) -> None:
     assert endpoint["summary"] == "Trend lookup"
 
 
-def test_paid_read_catalog_has_exact_contract() -> None:
-    assert len(build_catalog.PAID_READS) == 33
-    assert ("GET", "/api/v1/x/tweets/{id}") in build_catalog.PAID_READS
-    assert ("GET", "/api/v1/x/users/search") in build_catalog.PAID_READS
+def test_build_marks_operations_that_can_answer_402_as_paid(tmp_path: Path) -> None:
+    source = write_openapi(
+        tmp_path,
+        {
+            "/x/bookmarks": {
+                "get": {
+                    "responses": {
+                        "200": {"description": "Page"},
+                        "402": {"description": "No credits"},
+                    }
+                }
+            },
+            "/x/media/download": {"post": {"responses": {402: {"description": "No credits"}}}},
+            "/radar": {"get": {"responses": {"200": {"description": "Page"}}}},
+        },
+    )
+
+    endpoints = build_catalog.build(source)
+
+    assert {(endpoint["method"], endpoint["path"]): endpoint["free"] for endpoint in endpoints} == {
+        ("GET", "/api/v1/radar"): True,
+        ("GET", "/api/v1/x/bookmarks"): False,
+        ("POST", "/api/v1/x/media/download"): False,
+    }
+
+
+def test_build_skips_operations_the_spec_keeps_from_agents(tmp_path: Path) -> None:
+    source = write_openapi(
+        tmp_path,
+        {
+            "/api/oauth/token": {
+                "post": {"x-mcp-exclusion-reason": "OAuth sign-in stays in the browser."}
+            },
+            "/x/account-connection-links": {
+                "get": {"x-mcp-exclusion-reason": "A connect link works like a password."},
+            },
+            "/x/tweets/search": {"get": {"summary": "Search tweets"}},
+        },
+    )
+
+    endpoints = build_catalog.build(source)
+
+    assert [endpoint["path"] for endpoint in endpoints] == ["/api/v1/x/tweets/search"]
 
 
 def test_build_skips_path_keys_that_are_not_text(tmp_path: Path) -> None:
