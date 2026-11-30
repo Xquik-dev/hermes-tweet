@@ -20,6 +20,8 @@ if [ "${1:-}" = --version ]; then
  echo 2.27.2
  exit
 fi
+seen=$(env | grep -cE "$SEEN_NAMES" || true)
+[ "$seen" = 0 ] || printf '%s\n' "$name" >> "$CHECK_LEAKS"
 printf '%s\n' "$name" >> "$CHECK_EVENTS"
 [ "$CHECK_CASE$name" != changedcodeql-security ] || touch "$CHECK_DIRTY"
 [ "$CHECK_CASE" != "$name" ]
@@ -50,7 +52,12 @@ gh() {
   *) exit 99;;
  esac
 }
+leak() {
+ seen=$(env | grep -cE "$SEEN_NAMES" || true)
+ [ "$seen" = 0 ] || printf '%s\n' "$1" >> "$CHECK_LEAKS"
+}
 uv() {
+ leak "$*"
  [ "$UV_PYTHON" = 3.12 ] && [ "${UV_PROJECT_ENVIRONMENT##*/}" = venv ] || exit 99
  case "$*" in
   'sync --locked --group dev') record sync;;
@@ -77,12 +84,14 @@ uv() {
   *) exit 99;;
  esac
 }
-export -f record dirty git gh uv
+export -f record dirty git gh leak uv
 runner=$1; shift
 bash "$runner" "$@"
 """
 COVERAGE = "--cov=hermes_tweet --cov=tests --cov-report=term-missing --cov-fail-under=100"
 COMPATIBILITY = "compatibility with token none none"
+COMPAT_FIXTURE = "public-read-fixture"
+SEEN_NAMES = "^(GITHUB_TOKEN|GH_TOKEN|HERMES_COMPAT_GITHUB_TOKEN|compat_token|status_token)="
 CHECKS = [
     "sync",
     "format",
@@ -129,7 +138,7 @@ INHERITED = ("UV_PYTHON", "UV_PROJECT_ENVIRONMENT")
 
 
 def run_checks(
-    tmp_path: Path, case: str, *arguments: str, source: str = ""
+    tmp_path: Path, case: str, *arguments: str, source: str = "", compat_token: str = ""
 ) -> tuple[int, list[str], list[str]]:
     project = tmp_path / "project"
     for folder in ("bin", "scripts"):
@@ -144,6 +153,7 @@ def run_checks(
     events, statuses = tmp_path / "events", tmp_path / "statuses"
     events.touch()
     statuses.touch()
+    (tmp_path / "leaks").touch()
     result = subprocess.run(
         [BASH, "-c", STUB, "check-local-test", str(runner), *arguments],
         env={
@@ -153,8 +163,13 @@ def run_checks(
             "CHECK_STATUSES": str(statuses),
             "CHECK_DIRTY": str(tmp_path / "dirty"),
             "COVERAGE": COVERAGE,
+            "CHECK_LEAKS": str(tmp_path / "leaks"),
+            "SEEN_NAMES": SEEN_NAMES,
             "GITHUB_TOKEN": "isolated-fixture-token",
             "GH_TOKEN": "isolated-fixture-token",
+            "compat_token": "exported-fixture",
+            "status_token": "exported-fixture",
+            **({"HERMES_COMPAT_GITHUB_TOKEN": compat_token} if compat_token else {}),
         },
         capture_output=True,
         text=True,
@@ -172,6 +187,7 @@ def test_success_status_lists_the_checks_that_passed(tmp_path: Path) -> None:
     status, events, report = run_checks(tmp_path, "ready")
     assert status == 0, report
     assert events == CHECKS
+    assert (tmp_path / "leaks").read_text() == ""
     assert report[:2] == [PENDING, f"success: Passed {PASSED}"]
     assert len(f"Passed {PASSED}") < 139
     assert report[-1] == f"All local checks passed. They were {PASSED}"
@@ -246,3 +262,12 @@ def test_unknown_option_stops_before_any_check(tmp_path: Path) -> None:
     assert status == 2
     assert events == []
     assert report == ["check-local: unknown option --skip. Use --no-status or no option."]
+
+
+def test_only_the_compatibility_step_gets_its_dedicated_github_token(tmp_path: Path) -> None:
+    status, events, report = run_checks(tmp_path, "ready", compat_token=COMPAT_FIXTURE)
+    assert status == 0, report
+    assert f"compatibility with token {COMPAT_FIXTURE} none" in events
+    assert (tmp_path / "leaks").read_text().splitlines() == [
+        "run --no-sync python scripts/check_hermes_agent_compat.py"
+    ]
