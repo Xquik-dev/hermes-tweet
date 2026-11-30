@@ -76,8 +76,25 @@ if git rev-parse --quiet --verify "refs/tags/$tag" >/dev/null; then
   fail "Local tag $tag is not on origin. Delete it with git tag -d $tag, then rerun."
 fi
 
-step "Running bin/check-local."
-bin/check-local
+check_runner="burak-bayir"
+
+remote_check_passed() {
+  local login state
+  while read -r login state; do
+    [[ "$login" == "$check_runner" ]] || continue
+    [[ "$state" == success ]]
+    return
+  done < <(gh api "repos/$repository/commits/$1/statuses" --paginate \
+    --jq '.[] | select(.context == "xquik-local-checks") | "\(.creator.login) \(.state)"' 2>/dev/null || true)
+  return 1
+}
+
+if remote_check_passed "$revision"; then
+  step "The check runner posted a passing xquik-local-checks at $revision, so bin/check-local does not run here."
+else
+  step "Running bin/check-local."
+  bin/check-local
+fi
 [[ -z "$(git status --porcelain)" && "$(git rev-parse HEAD)" == "$revision" ]] ||
   fail "The checks changed the tree. Review and commit the changes, then rerun."
 
