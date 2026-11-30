@@ -20,8 +20,8 @@ if [ "${1:-}" = --version ]; then
  echo 2.27.2
  exit
 fi
-tokens="${GITHUB_TOKEN:-}${GH_TOKEN:-}${HERMES_COMPAT_GITHUB_TOKEN:-}"
-[ -z "$tokens" ] || printf '%s\n' "$name" >> "$CHECK_LEAKS"
+seen=$(env | grep -cE "$SEEN_NAMES" || true)
+[ "$seen" = 0 ] || printf '%s\n' "$name" >> "$CHECK_LEAKS"
 printf '%s\n' "$name" >> "$CHECK_EVENTS"
 [ "$CHECK_CASE$name" != changedcodeql-security ] || touch "$CHECK_DIRTY"
 [ "$CHECK_CASE" != "$name" ]
@@ -53,8 +53,8 @@ gh() {
  esac
 }
 leak() {
- tokens="${GITHUB_TOKEN:-}${GH_TOKEN:-}${HERMES_COMPAT_GITHUB_TOKEN:-}"
- [ -z "$tokens" ] || printf '%s\n' "$1" >> "$CHECK_LEAKS"
+ seen=$(env | grep -cE "$SEEN_NAMES" || true)
+ [ "$seen" = 0 ] || printf '%s\n' "$1" >> "$CHECK_LEAKS"
 }
 uv() {
  leak "$*"
@@ -91,6 +91,7 @@ bash "$runner" "$@"
 COVERAGE = "--cov=hermes_tweet --cov=tests --cov-report=term-missing --cov-fail-under=100"
 COMPATIBILITY = "compatibility with token none none"
 COMPAT_FIXTURE = "public-read-fixture"
+SEEN_NAMES = "^(GITHUB_TOKEN|GH_TOKEN|HERMES_COMPAT_GITHUB_TOKEN|compat_token|status_token)="
 CHECKS = [
     "sync",
     "format",
@@ -163,8 +164,11 @@ def run_checks(
             "CHECK_DIRTY": str(tmp_path / "dirty"),
             "COVERAGE": COVERAGE,
             "CHECK_LEAKS": str(tmp_path / "leaks"),
+            "SEEN_NAMES": SEEN_NAMES,
             "GITHUB_TOKEN": "isolated-fixture-token",
             "GH_TOKEN": "isolated-fixture-token",
+            "compat_token": "exported-fixture",
+            "status_token": "exported-fixture",
             **({"HERMES_COMPAT_GITHUB_TOKEN": compat_token} if compat_token else {}),
         },
         capture_output=True,
