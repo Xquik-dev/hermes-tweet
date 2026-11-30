@@ -42,46 +42,6 @@ PROHIBITED_STATIC = {
     ("POST", "/api/v1/x/account-connection-challenges/{id}/submit"),
 }
 
-PAID_READS = {
-    ("GET", "/api/v1/trends"),
-    ("GET", "/api/v1/x/articles/{tweetId}"),
-    ("GET", "/api/v1/x/communities/{id}/info"),
-    ("GET", "/api/v1/x/communities/{id}/members"),
-    ("GET", "/api/v1/x/communities/{id}/moderators"),
-    ("GET", "/api/v1/x/communities/{id}/tweets"),
-    ("GET", "/api/v1/x/communities/search"),
-    ("GET", "/api/v1/x/communities/tweets"),
-    ("GET", "/api/v1/x/followers/check"),
-    ("GET", "/api/v1/x/lists/{id}/followers"),
-    ("GET", "/api/v1/x/lists/{id}/members"),
-    ("GET", "/api/v1/x/lists/{id}/tweets"),
-    ("GET", "/api/v1/x/trends"),
-    ("GET", "/api/v1/x/tweets"),
-    ("GET", "/api/v1/x/tweets/{id}"),
-    ("GET", "/api/v1/x/tweets/{id}/favoriters"),
-    ("GET", "/api/v1/x/tweets/{id}/quotes"),
-    ("GET", "/api/v1/x/tweets/{id}/replies"),
-    ("GET", "/api/v1/x/tweets/{id}/retweeters"),
-    ("GET", "/api/v1/x/tweets/{id}/thread"),
-    ("GET", "/api/v1/x/tweets/search"),
-    ("GET", "/api/v1/x/users/{id}"),
-    ("GET", "/api/v1/x/users/{id}/followers"),
-    ("GET", "/api/v1/x/users/{id}/followers-you-know"),
-    ("GET", "/api/v1/x/users/{id}/following"),
-    ("GET", "/api/v1/x/users/{id}/likes"),
-    ("GET", "/api/v1/x/users/{id}/media"),
-    ("GET", "/api/v1/x/users/{id}/mentions"),
-    ("GET", "/api/v1/x/users/{id}/replies"),
-    ("GET", "/api/v1/x/users/{id}/tweets"),
-    ("GET", "/api/v1/x/users/{id}/verified-followers"),
-    ("GET", "/api/v1/x/users/batch"),
-    ("GET", "/api/v1/x/users/search"),
-}
-
-PAID_ENDPOINTS = PAID_READS | {
-    ("POST", "/api/v1/x/media/download"),
-}
-
 ACTION_PREFIXES = (
     "/api/v1/events",
     "/api/v1/webhooks",
@@ -105,6 +65,17 @@ def _as_dict(value: object) -> JsonDict:
     if not _is_mapping(value):
         return {}
     return {key: item for key, item in value.items() if isinstance(key, str)}
+
+
+def _responses(operation: JsonDict) -> JsonDict:
+    responses = operation.get("responses")
+    if not _is_mapping(responses):
+        return {}
+    return {
+        str(status): item
+        for status, item in responses.items()
+        if isinstance(status, str) or (isinstance(status, int) and not isinstance(status, bool))
+    }
 
 
 def _as_list(value: object) -> list[object]:
@@ -186,7 +157,7 @@ def _parameters(
 
 
 def _response_shape(operation: JsonDict) -> str:
-    responses = _as_dict(operation.get("responses"))
+    responses = _responses(operation)
     for status in ("200", "201", "202"):
         response = _as_dict(responses.get(status))
         if response:
@@ -225,6 +196,11 @@ def _prohibited(method: str, path: str) -> bool:
     return path.startswith("/api/v1/x/accounts/") and path.endswith("/reauth") and method == "POST"
 
 
+def _charges(operation: JsonDict) -> bool:
+    responses = _responses(operation)
+    return "x-payment-info" in operation or "402" in responses
+
+
 def _action(method: str, path: str) -> bool:
     if method != "GET":
         return True
@@ -251,15 +227,14 @@ def build(source: Path) -> list[JsonDict]:
 
             method = method_name.upper()
             path = _full_path(str(raw_path))
-            if _prohibited(method, path):
+            if _prohibited(method, path) or "x-mcp-exclusion-reason" in operation_dict:
                 continue
 
             output.append(
                 {
                     "action": _action(method, path),
                     "category": _category(operation_dict.get("tags")),
-                    "free": "x-payment-info" not in operation_dict
-                    and (method, path) not in PAID_ENDPOINTS,
+                    "free": not _charges(operation_dict),
                     "method": method,
                     "mpp": _mpp(operation_dict),
                     "parameters": _parameters(path_item_dict, operation_dict, parameter_components),
