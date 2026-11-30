@@ -7,6 +7,18 @@ cd "$(dirname "$0")/.."
 repository="Xquik-dev/hermes-tweet"
 status_context="xquik-local-checks"
 python_version="3.12"
+unset compat_token status_token
+compat_token=${HERMES_COMPAT_GITHUB_TOKEN:-}
+status_token=${GH_TOKEN:-${GITHUB_TOKEN:-}}
+unset HERMES_COMPAT_GITHUB_TOKEN GITHUB_TOKEN GH_TOKEN
+
+github() {
+  if [[ -n "$status_token" ]]; then
+    GH_TOKEN=$status_token gh "$@"
+  else
+    gh "$@"
+  fi
+}
 
 post_commit_status=true
 for argument in "$@"; do
@@ -26,7 +38,7 @@ elif ! command -v gh >/dev/null; then
   echo "==> Commit status not posted because the GitHub CLI is not installed."
 elif [[ -n "$(git status --porcelain)" ]]; then
   echo "==> Commit status not posted because the tree has uncommitted changes."
-elif ! gh api --silent "repos/$repository/commits/$(git rev-parse HEAD)" >/dev/null 2>&1; then
+elif ! github api --silent "repos/$repository/commits/$(git rev-parse HEAD)" >/dev/null 2>&1; then
   echo "==> Commit status not posted because GitHub does not have HEAD, or gh is signed out. Push first."
 else
   status_commit="$(git rev-parse HEAD)"
@@ -34,7 +46,7 @@ fi
 
 post_status() {
   local state="$1" description="${2:0:139}"
-  gh api --silent "repos/$repository/statuses/$status_commit" \
+  github api --silent "repos/$repository/statuses/$status_commit" \
     -f state="$state" -f context="$status_context" -f description="$description" >/dev/null 2>&1 ||
     echo "check-local: could not post the $state $status_context status. Run gh auth status." >&2
 }
@@ -87,10 +99,11 @@ run_locked() {
 }
 
 check_compatibility() {
-  (
-    unset GITHUB_TOKEN GH_TOKEN
+  if [[ -n "$compat_token" ]]; then
+    GITHUB_TOKEN=$compat_token run_locked python scripts/check_hermes_agent_compat.py
+  else
     run_locked python scripts/check_hermes_agent_compat.py
-  )
+  fi
 }
 
 run_tests() {
