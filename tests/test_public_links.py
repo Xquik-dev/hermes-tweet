@@ -242,6 +242,25 @@ def test_check_public_url_accepts_known_bearer_challenge() -> None:
     assert client.requests == [("HEAD", "https://xquik.com/mcp")]
 
 
+@pytest.mark.parametrize(
+    ("url", "failure"),
+    [
+        ("https://xquik.com/mcp", None),
+        (
+            "https://example.com/other",
+            check_public_links.LinkFailure(url="https://example.com/other", reason="HTTP 405"),
+        ),
+    ],
+)
+def test_check_public_url_accepts_405_only_from_the_mcp_endpoint(
+    url: str, failure: check_public_links.LinkFailure | None
+) -> None:
+    client = FakeClient([FakeResponse(405), FakeResponse(405)])
+
+    assert check_public_links.check_public_url(client, url) == failure
+    assert client.requests == [("HEAD", url), ("GET", url)]
+
+
 def test_check_public_url_rejects_unexpected_unauthorized_response() -> None:
     client = FakeClient([FakeResponse(401)])
 

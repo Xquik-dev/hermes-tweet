@@ -105,7 +105,7 @@ EXPECTED_LIVE_ECOSYSTEM_SURFACES = (
         "Claude Skill Registry Data Hermes Tweet archive",
         (
             "https://github.com/majiayu000/claude-skill-registry-data/blob/main/api/"
-            "hermes-tweet/SKILL.md"
+            "hermes-tweet/metadata.json"
         ),
     ),
     (

@@ -90,6 +90,8 @@ def check_public_url(client: LinkClient, url: str) -> LinkFailure | None:
         if method == "HEAD" and status_code == HTTP_METHOD_NOT_ALLOWED:
             last_reason = f"HTTP {status_code}"
             continue
+        if status_code == HTTP_METHOD_NOT_ALLOWED and url in AUTHENTICATED_PUBLIC_URLS:
+            return None
         return LinkFailure(url=url, reason=f"HTTP {status_code}")
 
     return LinkFailure(url=url, reason=last_reason)
