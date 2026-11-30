@@ -7,6 +7,8 @@ cd "$(dirname "$0")/.."
 repository="Xquik-dev/hermes-tweet"
 status_context="xquik-local-checks"
 python_version="3.12"
+# An exported SHELLOPTS that holds allexport would export the 2 token variables to every step.
+set +a
 unset compat_token status_token
 compat_token=${HERMES_COMPAT_GITHUB_TOKEN:-}
 status_token=${GH_TOKEN:-${GITHUB_TOKEN:-}}
