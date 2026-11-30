@@ -60,15 +60,16 @@ def test_github_headers_adds_optional_token(monkeypatch: pytest.MonkeyPatch) -> 
 def test_source_checks_track_reviewed_hermes_agent_locks() -> None:
     locks = {check.path: check.expected_sha for check in compat.SOURCE_CHECKS}
 
-    assert compat.REVIEWED_RELEASE == "v0.23.0"
+    assert compat.REVIEWED_RELEASE == "v0.23.5"
     assert locks == {
-        "hermes_cli/plugins.py": "eda71a0ee43c89d18e9b9b076deb39a606d6c9f4",
+        "hermes_cli/plugins.py": "ccbd4ac93f32efcc0d48922fc16bcaca4c5fe814",
+        "hermes_cli/plugins_context.py": "165d4304db36b2a9c72cef06a6a038ff20f8e0a9",
         "hermes_cli/plugins_content.py": "eee86d6ad0ee3c5e4a42cdf7bafeb06066a76520",
-        "tools/registry.py": "99e8d3d4580580e9a5fe48e779cc6ae8c9dfbf9c",
-        "hermes_cli/plugins_cmd.py": "86dc544d5acbce3ea94a5afaf7074c363b9b1fdf",
-        "hermes_cli/plugins_cmd_install.py": "0a04ee4c128c72e1fac8864f3e5395568ba389b0",
-        "hermes_cli/subcommands/plugins.py": "a7691513d1db4edc158421dee73eb55282ffba34",
-        "pm/plugin_declarations.py": "0ea73c02e67cdf2c565cedec731d09695a175b28",
+        "tools/registry.py": "525cad5a0fb8c6fa5bd8b469da46c3050046d9db",
+        "hermes_cli/plugins_cmd.py": "7f3fd89d4763b755908322c7f4a7a438cb7d79de",
+        "hermes_cli/plugins_cmd_install.py": "396876ce10b42e8be610a11e24a48f284d0a074e",
+        "hermes_cli/subcommands/plugins.py": "e732c65b0f9e84803472536061ca4510926352cb",
+        "pm/plugin_declarations.py": "e081e79b806137ce38dee919184af360910d2386",
     }
 
 
@@ -213,7 +214,7 @@ def test_run_checks_gates_on_the_latest_release_and_only_warns_about_main(
         f"{SOURCE}/main/pyproject.toml",
     ]
     assert capsys.readouterr().out.splitlines()[0] == (
-        "Hermes Agent v9.9.9 is newer than the reviewed v0.23.0."
+        "Hermes Agent v9.9.9 is newer than the reviewed v0.23.5."
     )
 
 
