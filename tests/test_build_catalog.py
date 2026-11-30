@@ -259,6 +259,17 @@ def test_build_marks_operations_that_can_answer_402_as_paid(tmp_path: Path) -> N
     }
 
 
+def test_build_reads_status_codes_that_yaml_parses_as_numbers(tmp_path: Path) -> None:
+    source = write_openapi(
+        tmp_path,
+        {"/radar": {"get": {"responses": {200: {"description": "Radar page"}}}}},
+    )
+
+    [endpoint] = build_catalog.build(source)
+
+    assert endpoint["responseShape"] == "Radar page"
+
+
 def test_build_skips_operations_the_spec_keeps_from_agents(tmp_path: Path) -> None:
     source = write_openapi(
         tmp_path,

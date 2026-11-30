@@ -64,7 +64,11 @@ def _is_list(value: object) -> TypeGuard[list[object]]:
 def _as_dict(value: object) -> JsonDict:
     if not _is_mapping(value):
         return {}
-    return {key: item for key, item in value.items() if isinstance(key, str)}
+    return {
+        str(key): item
+        for key, item in value.items()
+        if isinstance(key, str) or (isinstance(key, int) and not isinstance(key, bool))
+    }
 
 
 def _as_list(value: object) -> list[object]:
@@ -187,7 +191,7 @@ def _prohibited(method: str, path: str) -> bool:
 
 def _charges(operation: JsonDict) -> bool:
     responses = _as_dict(operation.get("responses"))
-    return "x-payment-info" in operation or any(str(status) == "402" for status in responses)
+    return "x-payment-info" in operation or "402" in responses
 
 
 def _action(method: str, path: str) -> bool:
