@@ -53,6 +53,9 @@ uv() {
 gh() {
  case "$1 $2" in
   'auth status') :;;
+  'api repos/Xquik-dev/hermes-tweet/commits/abc/status')
+   [ "$3" = --jq ] && [ "$4" = "$RELEASE_JQ" ] || exit 99
+   printf '%s\n' "$RELEASE_REMOTE";;
   'release create')
    [ "$3 ${4##*/} ${5##*/}" = "v1.2.3 $RELEASE_FILES" ] || exit 99
    shift 5
@@ -84,6 +87,7 @@ export -f record git uv gh curl security sleep
 runner=$1; shift
 bash "$runner" "$@"
 """
+REMOTE_STATE_JQ = '[.statuses[] | select(.context == "xquik-local-checks")][0].state // ""'
 CHECKS = "#!/usr/bin/env bash\nprintf 'checks\\n' >> \"$RELEASE_EVENTS\"\n"
 CHECKED = ["checks", "links", "build at 946684800", "metadata"]
 RELEASED = ["tag v1.2.3 abc", "push refs/tags/v1.2.3", "release v1.2.3"]
@@ -157,6 +161,8 @@ def run_release(
         RELEASE_FILES="hermes_tweet-1.2.3-py3-none-any.whl hermes_tweet-1.2.3.tar.gz",
         RELEASE_OPTIONS="--verify-tag --title v1.2.3 --notes-file - --latest",
         RELEASE_NOTES=str(notes),
+        RELEASE_REMOTE=case.removeprefix("remote-") if case.startswith("remote-") else "",
+        RELEASE_JQ=REMOTE_STATE_JQ,
     )
     if service is not None:
         environment["PYPI_KEYCHAIN_SERVICE"] = service
@@ -225,3 +231,28 @@ def test_release_stops_when_the_token_item_is_not_named(
     assert status == 1
     assert last_line == NO_ITEM_NAME
     assert observed == []
+
+
+@pytest.mark.parametrize(
+    ("case", "events"),
+    [
+        ("remote-success", CHECKED[1:]),
+        ("remote-failure", CHECKED),
+        ("remote-pending", CHECKED),
+        ("ready", CHECKED),
+    ],
+)
+def test_dry_run_skips_local_checks_only_after_they_passed_on_a_check_host(
+    tmp_path: Path, case: str, events: list[str]
+) -> None:
+    status, observed, last_line = run_release(tmp_path, ["--dry-run"], case, "404", service=None)
+    assert status == 0, last_line
+    assert observed == events
+
+
+def test_release_after_a_passing_check_host_run_uploads_without_local_checks(
+    tmp_path: Path,
+) -> None:
+    status, observed, last_line = run_release(tmp_path, [], "remote-success", "404")
+    assert status == 0, last_line
+    assert observed == [*CHECKED[1:], "publish", "verify", *RELEASED]
