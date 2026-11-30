@@ -49,9 +49,10 @@ It runs `bin/check-local`, checks every public link, builds, and uploads to
 PyPI. It compares the PyPI files with the local build. Only then it pushes the
 `v*` tag and creates the GitHub release with both distributions.
 
-It skips `bin/check-local` when `xquik-local-checks` passed on a check host
-for that exact `master` commit. Run that check first to keep heavy work off
-the release machine.
+It skips `bin/check-local` when the check runner's newest `xquik-local-checks`
+status for that exact `master` commit is a pass. A status from any other
+account doesn't count. Run that check first to keep heavy work off the
+release machine.
 
 `bin/release-local --dry-run` previews a release. It uploads, tags, and
 releases nothing.

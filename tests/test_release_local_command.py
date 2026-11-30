@@ -53,9 +53,10 @@ uv() {
 gh() {
  case "$1 $2" in
   'auth status') :;;
-  'api repos/Xquik-dev/hermes-tweet/commits/abc/status')
-   [ "$3" = --jq ] && [ "$4" = "$RELEASE_JQ" ] || exit 99
-   printf '%s\n' "$RELEASE_REMOTE";;
+  'api repos/Xquik-dev/hermes-tweet/commits/'*/statuses)
+   [ "$3 $4" = '--paginate --jq' ] && [ "$5" = "$RELEASE_JQ" ] || exit 99
+   [ "$2" != "repos/Xquik-dev/hermes-tweet/commits/$RELEASE_REMOTE_COMMIT/statuses" ] ||
+    printf '%b' "$RELEASE_REMOTE";;
   'release create')
    [ "$3 ${4##*/} ${5##*/}" = "v1.2.3 $RELEASE_FILES" ] || exit 99
    shift 5
@@ -87,7 +88,17 @@ export -f record git uv gh curl security sleep
 runner=$1; shift
 bash "$runner" "$@"
 """
-REMOTE_STATE_JQ = '[.statuses[] | select(.context == "xquik-local-checks")][0].state // ""'
+REMOTE_STATE_JQ = '.[] | select(.context == "xquik-local-checks") | "\\(.creator.login) \\(.state)"'
+RUNNER = "burak-bayir"
+REMOTE_CASES = {
+    "remote-success": ("abc", f"{RUNNER} success\\n"),
+    "remote-failure": ("abc", f"{RUNNER} failure\\n"),
+    "remote-pending": ("abc", f"{RUNNER} pending\\n"),
+    "remote-newer-failure": ("abc", f"{RUNNER} failure\\n{RUNNER} success\\n"),
+    "remote-other-account": ("abc", "someone-else success\\n"),
+    "remote-other-account-newer": ("abc", f"someone-else success\\n{RUNNER} failure\\n"),
+    "remote-other-commit": ("def", f"{RUNNER} success\\n"),
+}
 CHECKS = "#!/usr/bin/env bash\nprintf 'checks\\n' >> \"$RELEASE_EVENTS\"\n"
 CHECKED = ["checks", "links", "build at 946684800", "metadata"]
 RELEASED = ["tag v1.2.3 abc", "push refs/tags/v1.2.3", "release v1.2.3"]
@@ -161,7 +172,8 @@ def run_release(
         RELEASE_FILES="hermes_tweet-1.2.3-py3-none-any.whl hermes_tweet-1.2.3.tar.gz",
         RELEASE_OPTIONS="--verify-tag --title v1.2.3 --notes-file - --latest",
         RELEASE_NOTES=str(notes),
-        RELEASE_REMOTE=case.removeprefix("remote-") if case.startswith("remote-") else "",
+        RELEASE_REMOTE_COMMIT=REMOTE_CASES.get(case, ("abc", ""))[0],
+        RELEASE_REMOTE=REMOTE_CASES.get(case, ("abc", ""))[1],
         RELEASE_JQ=REMOTE_STATE_JQ,
     )
     if service is not None:
@@ -239,6 +251,10 @@ def test_release_stops_when_the_token_item_is_not_named(
         ("remote-success", CHECKED[1:]),
         ("remote-failure", CHECKED),
         ("remote-pending", CHECKED),
+        ("remote-newer-failure", CHECKED),
+        ("remote-other-account", CHECKED),
+        ("remote-other-account-newer", CHECKED),
+        ("remote-other-commit", CHECKED),
         ("ready", CHECKED),
     ],
 )
