@@ -187,14 +187,28 @@ def test_catalog_matches_paid_read_and_direct_mpp_contract() -> None:
         }
     )
 
-    assert len(paid_reads) == 33
+    assert len(paid_reads) == 96
     assert {item["path"]: mpp_price(item) for item in direct_mpp} == {
-        "/api/v1/trends": "$0.00045/call",
+        "/api/v1/trends": "$0.00015/call",
         "/api/v1/x/articles/{tweetId}": "$0.00075/call",
+        "/api/v1/x/broadcasts/{id}": "$0.00015/call",
+        "/api/v1/x/communities/{id}/analytics": "$0.00015/call",
         "/api/v1/x/communities/{id}/info": "$0.00015/call",
-        "/api/v1/x/followers/check": "$0.00075/call",
-        "/api/v1/x/trends": "$0.00045/call",
+        "/api/v1/x/followers/check": "$0.00015/call",
+        "/api/v1/x/lists/{id}": "$0.00015/call",
+        "/api/v1/x/spaces/{id}": "$0.00015/call",
+        "/api/v1/x/spaces/{id}/replay": "$0.00015/call",
+        "/api/v1/x/sports/{league}/games": "$0.00015/call",
+        "/api/v1/x/sports/{league}/games/{id}": "$0.00015/call",
+        "/api/v1/x/sports/{league}/games/{id}/audience": "$0.00015/call",
+        "/api/v1/x/sports/{league}/games/{id}/box-score": "$0.00015/call",
+        "/api/v1/x/sports/{league}/games/{id}/player-props": "$0.00015/call",
+        "/api/v1/x/sports/{league}/games/{id}/plays": "$0.00015/call",
+        "/api/v1/x/sports/{league}/games/{id}/roster": "$0.00015/call",
+        "/api/v1/x/trends": "$0.00015/call",
         "/api/v1/x/tweets/{id}": "$0.00015/call",
+        "/api/v1/x/tweets/{id}/embed": "$0.00015/call",
+        "/api/v1/x/tweets/{id}/translation": "$0.00015/call",
         "/api/v1/x/users/{id}": "$0.00015/call",
     }
 
