@@ -182,7 +182,7 @@ enable_error_code = [
 pythonpath = [".", "scripts"]
 
 [tool.coverage.run]
-source = ["hermes_tweet", "tests"]
+source = ["hermes_tweet", "tests", "scripts.limit_pypi_token"]
 
 [tool.coverage.report]
 fail_under = 100

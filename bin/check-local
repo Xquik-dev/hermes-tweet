@@ -113,7 +113,7 @@ check_compatibility() {
 }
 
 run_tests() {
-  run_locked pytest --cov=hermes_tweet --cov=tests --cov-report=term-missing --cov-fail-under=100 2>&1 |
+  run_locked pytest --cov=hermes_tweet --cov=tests --cov=scripts.limit_pypi_token --cov-report=term-missing --cov-fail-under=100 2>&1 |
     tee "$workspace/tests.log"
 }
 

@@ -58,8 +58,11 @@ release machine.
 releases nothing.
 
 PyPI has no trusted publisher for `hermes-tweet`. A maintainer's PyPI token is
-the only way it publishes. `bin/release-local` reads that token from the
-Keychain item that `PYPI_KEYCHAIN_SERVICE` names.
+the only way it publishes. `bin/release-local` pipes that token from the
+Keychain item that `PYPI_KEYCHAIN_SERVICE` names into
+`scripts/limit_pypi_token.py`, which adds caveats that limit it to this project
+and 5 minutes. Only the limited token reaches the upload, and a wider or longer
+one stops it.
 
 Never create or publish the GitHub release manually.
 
@@ -70,7 +73,7 @@ uv run --python 3.12 --group dev ruff format --check .
 uv run --python 3.12 --group dev ruff check --ignore-noqa .
 uv run --python 3.12 --group dev basedpyright
 uv run --python 3.12 --group dev mypy
-uv run --python 3.12 --group dev pytest --cov=hermes_tweet --cov=tests --cov-report=term-missing --cov-fail-under=100
+uv run --python 3.12 --group dev pytest --cov=hermes_tweet --cov=tests --cov=scripts.limit_pypi_token --cov-report=term-missing --cov-fail-under=100
 uv run --python 3.12 --group dev bandit -c pyproject.toml -r hermes_tweet scripts fuzz
 uv run --python 3.12 --group dev python scripts/check_public_safety.py
 uv run --python 3.12 --group dev pip-audit
