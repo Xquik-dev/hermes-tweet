@@ -175,7 +175,8 @@ printf 'checks\n' >> "$RELEASE_EVENTS"
 CHECKED = ["checks", "links", "build at 946684800", "metadata"]
 RELEASED = ["tag v1.2.3 abc", "push refs/tags/v1.2.3", "release v1.2.3"]
 PUBLISHER = "test-publisher"
-WIDE = pypi_tokens.fake(b'[3, "fake-user"]')
+USER_CAVEAT = b'[3, "fake-user"]'
+WIDE = pypi_tokens.fake(USER_CAVEAT)
 LIMIT_FAILED = (
     "release-local: The PyPI token could not be limited to hermes-tweet. Nothing was uploaded."
 )
@@ -272,6 +273,16 @@ def plant_modules(project: Path) -> None:
         path.write_text(stray)
 
 
+def assert_limited(uploaded: str, started: int) -> None:
+    """Accept only the wide token's own caveat, then the project, then 5 minutes."""
+    now = int(time.time())
+    limit_pypi_token.check(uploaded, now)
+    caveats = pypi_tokens.verified_caveats(uploaded)
+    assert caveats[:-1] == (USER_CAVEAT, b'[1, ["hermes-tweet"]]')
+    expiries = {limit_pypi_token.expiry_caveat(second) for second in range(started, now + 1)}
+    assert caveats[-1] in expiries
+
+
 def run_release(
     tmp_path: Path,
     arguments: list[str],
@@ -311,8 +322,12 @@ def run_release(
     events, notes = tmp_path / "events", tmp_path / "notes"
     events.touch()
     notes.touch()
+    # pytest puts the test's ID into PYTEST_CURRENT_TEST, and an ID can hold a fake token.
+    # https://docs.pytest.org/en/stable/example/simple.html#pytest-current-test-environment-variable
     environment = {
-        key: value for key, value in os.environ.items() if key != "PYPI_KEYCHAIN_SERVICE"
+        key: value
+        for key, value in os.environ.items()
+        if key not in {"PYPI_KEYCHAIN_SERVICE", "PYTEST_CURRENT_TEST"}
     }
     environment.update(
         RELEASE_CASE=case,
@@ -354,6 +369,7 @@ def run_release(
     )
     if caller.service is not None:
         environment["PYPI_KEYCHAIN_SERVICE"] = caller.service
+    started = int(time.time())
     result = subprocess.run(
         [*caller.launch, str(runner), *arguments],
         env=environment,
@@ -371,8 +387,7 @@ def run_release(
     assert bool(uploaded) == ("publish" in events.read_text().splitlines())
     if uploaded:
         assert uploaded not in output
-        limit_pypi_token.check(uploaded, int(time.time()))
-        assert pypi_tokens.verified_caveats(uploaded)[0] == b'[1, ["hermes-tweet"]]'
+        assert_limited(uploaded, started)
     assert PUBLISHER not in output
     released = "release v1.2.3" in events.read_text().splitlines()
     assert notes.read_text() == ("\n- Added.\n" if released else "")
@@ -494,6 +509,7 @@ def test_a_token_that_cannot_be_limited_stops_the_release(tmp_path: Path) -> Non
         pypi_tokens.fake(b'[1, ["other-project"]]', b"[0, 9999999999, 0]"),
         pypi_tokens.fake(b'[1, ["hermes-tweet"]]', b"[0, 9999999999, 0]"),
     ],
+    ids=["wide", "no expiry", "other project", "too long"],
 )
 def test_a_wider_or_longer_upload_token_is_refused(tmp_path: Path, minted: str) -> None:
     status, observed, last_line = run_release(
