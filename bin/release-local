@@ -25,7 +25,7 @@ repository="Xquik-dev/hermes-tweet"
 package="hermes-tweet"
 pypi_api="https://pypi.org/pypi"
 keychain_service="${PYPI_KEYCHAIN_SERVICE:-}"
-unset compat_token status_token
+unset compat_token limited python status_token
 compat_token=${HERMES_COMPAT_GITHUB_TOKEN:-}
 status_token=${GH_TOKEN:-${GITHUB_TOKEN:-}}
 unset HERMES_COMPAT_GITHUB_TOKEN GITHUB_TOKEN GH_TOKEN UV_PUBLISH_TOKEN
@@ -150,6 +150,8 @@ limit_token() {
 
 upload() {
   local python limited
+  [[ -z "$(git status --porcelain)" && "$(git rev-parse HEAD)" == "$revision" ]] ||
+    fail "The build changed the tree. Review the changes, then rerun. Nothing was uploaded."
   python=$(uv python find --no-project --system 3.12) || fail "uv found no Python 3.12. Run uv python install 3.12, then rerun."
   limited=$(read_token -w | limit_token mint) || fail "The PyPI token could not be limited to $package. Nothing was uploaded."
   printf '%s' "$limited" | limit_token check || fail "The upload token is wider or longer than this release needs. Nothing was uploaded."

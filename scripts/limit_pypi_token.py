@@ -35,6 +35,7 @@ SIGNATURE_BYTES = 32
 CONTINUED = 0x80
 LOW_BITS = 0x7F
 LONGEST_VARINT = 5
+LONGEST_TIME = 12
 PROJECT_CAVEAT = f'[1, ["{PROJECT}"]]'.encode()
 EXPIRY_START = b"[0, "
 EXPIRY_END = b"]"
@@ -168,6 +169,8 @@ def lifetime(caveat: bytes) -> tuple[int, int] | None:
         return None
     expires, separator, starts = caveat[len(EXPIRY_START) : -len(EXPIRY_END)].partition(b", ")
     if not separator or not expires.isdigit() or not starts.isdigit():
+        return None
+    if max(len(expires), len(starts)) > LONGEST_TIME:
         return None
     return int(starts), int(expires)
 

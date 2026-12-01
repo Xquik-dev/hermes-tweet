@@ -23,25 +23,36 @@ LIBRARY = r"""record() { printf '%s\n' "$1" >> "$RELEASE_EVENTS"; }
 leak() {
  seen=$(env | grep -cE "$SEEN_NAMES" || true)
  [ "$seen" = 0 ] || printf '%s\n' "$1" >> "$RELEASE_LEAKS"
- wide "$1"
 }
-wide() {
+probe() {
+ name=${0##*/}
  ! env | grep -qF -- "$(cat "$RELEASE_WIDE")" ||
-  printf '%s saw the wide token\n' "$1" >> "$RELEASE_LEAKS"
+  printf '%s saw the wide token\n' "$name" >> "$RELEASE_LEAKS"
+ ! printf '%s\n' "$@" | grep -q 'pypi-' ||
+  printf '%s got a token as an argument\n' "$name" >> "$RELEASE_LEAKS"
 }
 """
 FAKES = {
     "git": r"""leak "git $1"
 case "$1" in
  remote) echo git@github.com:Xquik-dev/hermes-tweet.git;;
- status) [ "$RELEASE_CASE" != dirty ] || echo ' M README.md';;
+ status)
+  if [ "$RELEASE_CASE" = dirty ]; then echo ' M README.md'; fi
+  if [ "$RELEASE_CASE" = late-change ] && grep -q metadata "$RELEASE_EVENTS"; then
+   echo ' M scripts/limit_pypi_token.py'
+  fi;;
  symbolic-ref) if [ "$RELEASE_CASE" = branch ]; then echo topic; else echo master; fi;;
  fetch) [ "$*" = 'fetch --quiet origin master' ] || exit 99;;
  rev-parse)
   case "$*" in
    *refs/tags/*) exit 1;;
    *origin/master*) if [ "$RELEASE_CASE" = behind ]; then echo def; else echo abc; fi;;
-   *) echo abc;;
+   *)
+    if [ "$RELEASE_CASE" = late-head ] && grep -q metadata "$RELEASE_EVENTS"; then
+     echo def
+    else
+     echo abc
+    fi;;
   esac;;
  ls-remote) [ "$RELEASE_CASE" = tagged ] || exit 2;;
  tag) record "tag $3 $6";;
@@ -50,7 +61,6 @@ case "$1" in
 esac
 """,
     "uv": r"""[ "$1" = publish ] || leak "uv $*"
-wide "uv $1"
 case "$*" in
  'version --short') echo 1.2.3;;
  'python find --no-project'*' 3.12')
@@ -108,7 +118,11 @@ while [ "$#" -gt 1 ]; do shift; done
 [ "${4:-}" != -w ] || cat "$RELEASE_WIDE"
 """,
     "sleep": 'record "sleep $1"\n',
-    "python-that-mints": r"""if [ "$4" = mint ]; then
+    "python-probe": r"""leak "python $4"
+"$REAL_PYTHON" "$@"
+""",
+    "python-that-mints": r"""leak "python $4"
+if [ "$4" = mint ]; then
  cat > /dev/null
  cat "$RELEASE_MINTED"
 else
@@ -118,7 +132,7 @@ fi
 }
 SEEN_NAMES = (
     "^(GITHUB_TOKEN|GH_TOKEN|HERMES_COMPAT_GITHUB_TOKEN|UV_PUBLISH_TOKEN"
-    "|compat_token|status_token)="
+    "|compat_token|status_token|limited|python)="
 )
 NO_OP = "() { :; }"
 READER = (
@@ -219,6 +233,7 @@ class Caller(NamedTuple):
     wide: str = WIDE
     minted: str = ""
     planted: bool = False
+    stray: bool = False
 
 
 PLAIN = Caller()
@@ -235,6 +250,26 @@ def plant_interpreter(project: Path) -> None:
         'exec "$REAL_PYTHON" "$@"\n'
     )
     planted.chmod(0o755)
+
+
+def plant_modules(project: Path) -> None:
+    """Put modules that record their import wherever Python could find them first."""
+    stray = (
+        "import os\n"
+        "with open(os.environ['RELEASE_LEAKS'], 'a') as leaks:\n"
+        "    leaks.write('a stray module ran\\n')\n"
+    )
+    folder = project / "stray"
+    folder.mkdir()
+    for path in (
+        project / "scripts/hmac.py",
+        project / "scripts/base64.py",
+        project / "base64.py",
+        folder / "binascii.py",
+        folder / "sitecustomize.py",
+        folder / "usercustomize.py",
+    ):
+        path.write_text(stray)
 
 
 def run_release(
@@ -260,13 +295,15 @@ def run_release(
     fakes.mkdir()
     (fakes / "library.bash").write_text(LIBRARY)
     for name, body in FAKES.items():
-        (fakes / name).write_text(f'{HEADER}. "${{0%/*}}/library.bash"\n{body}')
+        (fakes / name).write_text(f'{HEADER}. "${{0%/*}}/library.bash"\nprobe "$@"\n{body}')
         (fakes / name).chmod(0o755)
     (tmp_path / "startup.bash").write_text("set -a\n")
     leaks = tmp_path / "leaks"
     leaks.touch()
     if caller.planted:
         plant_interpreter(project)
+    if caller.stray:
+        plant_modules(project)
     checks = project / "bin/check-local"
     checks.write_text(CHECKS)
     checks.chmod(0o755)
@@ -294,7 +331,7 @@ def run_release(
         RELEASE_UPLOAD=str(upload),
         RELEASE_MINTED=str(minted),
         REAL_PYTHON=sys.executable,
-        RELEASE_PYTHON=str(fakes / "python-that-mints") if caller.minted else sys.executable,
+        RELEASE_PYTHON=str(fakes / ("python-that-mints" if caller.minted else "python-probe")),
         SEEN_NAMES=SEEN_NAMES,
         PATH=f"{fakes}{os.pathsep}{os.environ['PATH']}",
     )
@@ -306,8 +343,11 @@ def run_release(
             "UV_PUBLISH_TOKEN": "isolated-inherited-token",
             "compat_token": "exported-fixture",
             "status_token": "exported-fixture",
+            "limited": "exported-fixture",
+            "python": "exported-fixture",
             "RELEASE_PLANTED": str(int(caller.planted)),
             "VIRTUAL_ENV": str(project / ".venv"),
+            "PYTHONPATH": str(project / "stray"),
             "REAL_UV": UV,
             **dict(caller.route),
         }
@@ -326,6 +366,7 @@ def run_release(
     assert "isolated-" not in output
     assert leaks.read_text() == ""
     assert caller.wide not in output
+    assert "exported-fixture" not in output
     uploaded = upload.read_text()
     assert bool(uploaded) == ("publish" in events.read_text().splitlines())
     if uploaded:
@@ -468,3 +509,24 @@ def test_a_planted_virtual_environment_never_sees_the_token(tmp_path: Path) -> N
     )
     assert status == 0, last_line
     assert observed == [*CHECKED, "publish", "verify", *RELEASED]
+
+
+def test_a_stray_module_never_runs_beside_the_token(tmp_path: Path) -> None:
+    status, observed, last_line = run_release(
+        tmp_path, [], "ready", "404", caller=Caller(stray=True)
+    )
+    assert status == 0, last_line
+    assert observed == [*CHECKED, "publish", "verify", *RELEASED]
+
+
+@pytest.mark.parametrize("case", ["late-change", "late-head"])
+def test_a_tree_that_the_build_changed_never_reads_the_token(tmp_path: Path, case: str) -> None:
+    status, observed, last_line = run_release(tmp_path, [], case, "404")
+    assert (status, last_line) == (
+        1,
+        (
+            "release-local: The build changed the tree. Review the changes, then rerun. "
+            "Nothing was uploaded."
+        ),
+    )
+    assert observed == CHECKED

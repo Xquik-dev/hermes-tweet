@@ -108,7 +108,10 @@ LAUNCHES: dict[str, tuple[str, ...]] = {
     "with a traced bash": (BASH, "-x"),
     "with a traced privileged bash": (BASH, "-px"),
 }
-COVERAGE = "--cov=hermes_tweet --cov=tests --cov-report=term-missing --cov-fail-under=100"
+COVERAGE = (
+    "--cov=hermes_tweet --cov=tests --cov=scripts.limit_pypi_token --cov-report=term-missing "
+    "--cov-fail-under=100"
+)
 COMPATIBILITY = "compatibility with token none none"
 COMPAT_FIXTURE = "public-read-fixture"
 STATUS_FIXTURE = "isolated-fixture-token"

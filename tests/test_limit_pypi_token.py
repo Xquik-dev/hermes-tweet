@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import io
+import runpy
+import sys
 import time
 
 import pytest
@@ -56,6 +58,7 @@ def test_check_accepts_a_minted_token_until_it_expires() -> None:
         ((PROJECT,), NOW, "The token does not expire."),
         ((PROJECT, b"[0, 1800000300]"), NOW, "The token does not expire."),
         ((PROJECT, b"[0, later, 1799999940]"), NOW, "The token does not expire."),
+        ((PROJECT, b"[0, " + b"9" * 5000 + b", 0]"), NOW, "The token does not expire."),
         ((PROJECT, b"[0, 1800000300, sooner]"), NOW, "The token does not expire."),
         (
             (PROJECT, b"[0, 1800000301, 1799999940]"),
@@ -137,6 +140,17 @@ def test_the_command_refuses_an_empty_input(
     monkeypatch.setattr("sys.stdin", io.StringIO(""))
     assert limit_pypi_token.main([command]) == 1
     assert capsys.readouterr() == ("", "limit_pypi_token: The token is not a PyPI token.\n")
+
+
+def test_the_script_exits_with_the_result_of_its_command(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.argv", ["limit_pypi_token.py", "print"])
+    monkeypatch.delitem(sys.modules, "scripts.limit_pypi_token")
+    with pytest.raises(SystemExit) as end:
+        runpy.run_module("scripts.limit_pypi_token", run_name="__main__")
+    assert end.value.code == 2
+    assert capsys.readouterr() == ("", f"{limit_pypi_token.USAGE}\n")
 
 
 @pytest.mark.parametrize("arguments", [[], ["print"], ["mint", "check"]])
