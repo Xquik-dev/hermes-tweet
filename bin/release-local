@@ -1,6 +1,12 @@
-#!/usr/bin/env bash
+#!/usr/bin/env -S bash -p
 # SPDX-FileCopyrightText: 2026 Xquik Contributors
 # SPDX-License-Identifier: MIT
+
+# Privileged mode ignores the caller's exported functions, SHELLOPTS and BASH_ENV, any of which could read, print or export the token. Until it is on, only keywords and a command with a slash run, since no function can replace those. https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html
+if [[ $- != *p* ]]; then
+  /usr/bin/env bash -p "$0" "$@"
+else
+set +xa
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -19,6 +25,22 @@ repository="Xquik-dev/hermes-tweet"
 package="hermes-tweet"
 pypi_api="https://pypi.org/pypi"
 keychain_service="${PYPI_KEYCHAIN_SERVICE:-}"
+unset compat_token status_token
+compat_token=${HERMES_COMPAT_GITHUB_TOKEN:-}
+status_token=${GH_TOKEN:-${GITHUB_TOKEN:-}}
+unset HERMES_COMPAT_GITHUB_TOKEN GITHUB_TOKEN GH_TOKEN UV_PUBLISH_TOKEN
+
+github() {
+  if [[ -n "$status_token" ]]; then
+    GH_TOKEN=$status_token gh "$@"
+  else
+    gh "$@"
+  fi
+}
+
+run_checks() {
+  GH_TOKEN=$status_token HERMES_COMPAT_GITHUB_TOKEN=$compat_token bin/check-local
+}
 
 step() { echo "==> $1"; }
 fail() {
@@ -35,7 +57,7 @@ step "Checking tools and the GitHub sign-in."
 for tool in git uv gh curl shasum security; do
   command -v "$tool" >/dev/null || fail "Install $tool, then rerun."
 done
-gh auth status >/dev/null 2>&1 || fail "Sign in with gh auth login, then rerun."
+github auth status >/dev/null 2>&1 || fail "Sign in with gh auth login, then rerun."
 if $dry_run; then
   step "This is a dry run, so the PyPI token is not read from the Keychain."
 else
@@ -84,7 +106,7 @@ remote_check_passed() {
     [[ "$login" == "$check_runner" ]] || continue
     [[ "$state" == success ]]
     return
-  done < <(gh api "repos/$repository/commits/$1/statuses" --paginate \
+  done < <(github api "repos/$repository/commits/$1/statuses" --paginate \
     --jq '.[] | select(.context == "xquik-local-checks") | "\(.creator.login) \(.state)"' 2>/dev/null || true)
   return 1
 }
@@ -93,7 +115,7 @@ if remote_check_passed "$revision"; then
   step "The check runner posted a passing xquik-local-checks at $revision, so bin/check-local does not run here."
 else
   step "Running bin/check-local."
-  bin/check-local
+  run_checks
 fi
 [[ -z "$(git status --porcelain)" && "$(git rev-parse HEAD)" == "$revision" ]] ||
   fail "The checks changed the tree. Review and commit the changes, then rerun."
@@ -175,7 +197,8 @@ git tag -a "$tag" -m "Release $version" "$revision"
 git push origin "refs/tags/$tag"
 
 step "Creating GitHub release $tag with both distributions and the CHANGELOG.md section."
-printf '%s\n' "$notes" | gh release create "$tag" "${files[@]}" --repo "$repository" --verify-tag --title "$tag" --notes-file - --latest ||
+printf '%s\n' "$notes" | github release create "$tag" "${files[@]}" --repo "$repository" --verify-tag --title "$tag" --notes-file - --latest ||
   fail "Tag $tag is on origin, but the GitHub release failed. Create it with gh release create $tag --verify-tag."
 
 echo "Released $package $version as $tag."
+fi
