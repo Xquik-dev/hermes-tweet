@@ -188,11 +188,18 @@ def check(token: str, now: int) -> None:
         refuse("The token is not valid now.")
 
 
+def read_token() -> str:
+    try:
+        return input().strip()
+    except EOFError:
+        return ""
+
+
 def main(arguments: list[str]) -> int:
     if arguments not in (["mint"], ["check"]):
         print(USAGE, file=sys.stderr)
         return 2
-    token = sys.stdin.read().strip()
+    token = read_token()
     now = int(time.time())
     try:
         if arguments == ["mint"]:

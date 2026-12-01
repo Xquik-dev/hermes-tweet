@@ -121,6 +121,15 @@ def test_the_command_refuses_a_wide_token_and_prints_no_token(
     )
 
 
+@pytest.mark.parametrize("command", ["mint", "check"])
+def test_the_command_refuses_an_empty_input(
+    command: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO(""))
+    assert limit_pypi_token.main([command]) == 1
+    assert capsys.readouterr() == ("", "limit_pypi_token: The token is not a PyPI token.\n")
+
+
 @pytest.mark.parametrize("arguments", [[], ["print"], ["mint", "check"]])
 def test_the_command_takes_mint_or_check(
     arguments: list[str], capsys: pytest.CaptureFixture[str]
