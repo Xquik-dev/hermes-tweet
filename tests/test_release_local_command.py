@@ -17,6 +17,7 @@ from tests import pypi_tokens
 
 ROOT = Path(__file__).parents[1]
 BASH = shutil.which("bash") or "/bin/bash"
+UV = shutil.which("uv") or "uv"
 HEADER = "#!/usr/bin/env -S bash -p\n"
 LIBRARY = r"""record() { printf '%s\n' "$1" >> "$RELEASE_EVENTS"; }
 leak() {
@@ -52,7 +53,8 @@ esac
 wide "uv $1"
 case "$*" in
  'version --short') echo 1.2.3;;
- 'python find --no-project 3.12') echo "$RELEASE_PYTHON";;
+ 'python find --no-project'*' 3.12')
+  if [ "$RELEASE_PLANTED" = 1 ]; then "$REAL_UV" "$@"; else echo "$RELEASE_PYTHON"; fi;;
  'run --locked --group dev python scripts/check_public_links.py') record links;;
  'run --locked --group dev python -m build --outdir '*)
   record "build at $SOURCE_DATE_EPOCH"
@@ -216,9 +218,23 @@ class Caller(NamedTuple):
     service: str | None = PUBLISHER
     wide: str = WIDE
     minted: str = ""
+    planted: bool = False
 
 
 PLAIN = Caller()
+
+
+def plant_interpreter(project: Path) -> None:
+    """Put an interpreter in the project's .venv that records each start."""
+    home = project / ".venv"
+    (home / "bin").mkdir(parents=True)
+    (home / "pyvenv.cfg").write_text(f"home = {Path(sys.executable).resolve().parent}\n")
+    planted = home / "bin/python"
+    planted.write_text(
+        "#!/bin/sh\nprintf 'the planted interpreter ran\\n' >> \"$RELEASE_LEAKS\"\n"
+        'exec "$REAL_PYTHON" "$@"\n'
+    )
+    planted.chmod(0o755)
 
 
 def run_release(
@@ -249,6 +265,8 @@ def run_release(
     (tmp_path / "startup.bash").write_text("set -a\n")
     leaks = tmp_path / "leaks"
     leaks.touch()
+    if caller.planted:
+        plant_interpreter(project)
     checks = project / "bin/check-local"
     checks.write_text(CHECKS)
     checks.chmod(0o755)
@@ -288,6 +306,9 @@ def run_release(
             "UV_PUBLISH_TOKEN": "isolated-inherited-token",
             "compat_token": "exported-fixture",
             "status_token": "exported-fixture",
+            "RELEASE_PLANTED": str(int(caller.planted)),
+            "VIRTUAL_ENV": str(project / ".venv"),
+            "REAL_UV": UV,
             **dict(caller.route),
         }
     )
@@ -439,3 +460,11 @@ def test_a_wider_or_longer_upload_token_is_refused(tmp_path: Path, minted: str) 
     )
     assert (status, last_line) == (1, LIMIT_REFUSED)
     assert observed == CHECKED
+
+
+def test_a_planted_virtual_environment_never_sees_the_token(tmp_path: Path) -> None:
+    status, observed, last_line = run_release(
+        tmp_path, [], "ready", "404", caller=Caller(planted=True)
+    )
+    assert status == 0, last_line
+    assert observed == [*CHECKED, "publish", "verify", *RELEASED]

@@ -150,7 +150,7 @@ limit_token() {
 
 upload() {
   local python limited
-  python=$(uv python find --no-project 3.12) || fail "uv found no Python 3.12. Run uv python install 3.12, then rerun."
+  python=$(uv python find --no-project --system 3.12) || fail "uv found no Python 3.12. Run uv python install 3.12, then rerun."
   limited=$(read_token -w | limit_token mint) || fail "The PyPI token could not be limited to $package. Nothing was uploaded."
   printf '%s' "$limited" | limit_token check || fail "The upload token is wider or longer than this release needs. Nothing was uploaded."
   UV_PUBLISH_TOKEN=$limited uv publish \

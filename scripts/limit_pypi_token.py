@@ -191,7 +191,7 @@ def check(token: str, now: int) -> None:
 def read_token() -> str:
     try:
         return input().strip()
-    except EOFError:
+    except (EOFError, UnicodeDecodeError):
         return ""
 
 
