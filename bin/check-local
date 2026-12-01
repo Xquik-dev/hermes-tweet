@@ -1,14 +1,18 @@
-#!/usr/bin/env bash
+#!/usr/bin/env -S bash -p
 # SPDX-FileCopyrightText: 2026 Xquik Contributors
 # SPDX-License-Identifier: MIT
+
+# Privileged mode ignores the caller's exported functions, SHELLOPTS and BASH_ENV, any of which could read, print or export the tokens. Until it is on, only keywords and a command with a slash run, since no function can replace those. https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html
+if [[ $- != *p* ]]; then
+  /usr/bin/env bash -p "$0" "$@"
+else
+set +xa
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 repository="Xquik-dev/hermes-tweet"
 status_context="xquik-local-checks"
 python_version="3.12"
-# An exported SHELLOPTS that holds allexport would export the 2 token variables to every step.
-set +a
 unset compat_token status_token
 compat_token=${HERMES_COMPAT_GITHUB_TOKEN:-}
 status_token=${GH_TOKEN:-${GITHUB_TOKEN:-}}
@@ -176,3 +180,4 @@ fi
 printf -v joined '%s, ' "${passed[@]}"
 summary="${joined%, }."
 echo "All local checks passed. They were $summary"
+fi
