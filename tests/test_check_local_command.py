@@ -138,7 +138,12 @@ INHERITED = ("UV_PYTHON", "UV_PROJECT_ENVIRONMENT")
 
 
 def run_checks(
-    tmp_path: Path, case: str, *arguments: str, source: str = "", compat_token: str = ""
+    tmp_path: Path,
+    case: str,
+    *arguments: str,
+    source: str = "",
+    compat_token: str = "",
+    shell_options: str = "",
 ) -> tuple[int, list[str], list[str]]:
     project = tmp_path / "project"
     for folder in ("bin", "scripts"):
@@ -170,6 +175,7 @@ def run_checks(
             "compat_token": "exported-fixture",
             "status_token": "exported-fixture",
             **({"HERMES_COMPAT_GITHUB_TOKEN": compat_token} if compat_token else {}),
+            **({"SHELLOPTS": shell_options} if shell_options else {}),
         },
         capture_output=True,
         text=True,
@@ -264,8 +270,13 @@ def test_unknown_option_stops_before_any_check(tmp_path: Path) -> None:
     assert report == ["check-local: unknown option --skip. Use --no-status or no option."]
 
 
-def test_only_the_compatibility_step_gets_its_dedicated_github_token(tmp_path: Path) -> None:
-    status, events, report = run_checks(tmp_path, "ready", compat_token=COMPAT_FIXTURE)
+@pytest.mark.parametrize("shell_options", ["", "allexport"])
+def test_only_the_compatibility_step_gets_its_dedicated_github_token(
+    tmp_path: Path, shell_options: str
+) -> None:
+    status, events, report = run_checks(
+        tmp_path, "ready", compat_token=COMPAT_FIXTURE, shell_options=shell_options
+    )
     assert status == 0, report
     assert f"compatibility with token {COMPAT_FIXTURE} none" in events
     assert (tmp_path / "leaks").read_text().splitlines() == [

@@ -43,7 +43,7 @@ Use `docs/SUBMISSION_READINESS.md` before proposing a new listing.
 | Awesome Claude Code And Skills Hermes Tweet listing | <https://github.com/GetBindu/awesome-claude-code-and-skills/blob/main/readme.md> |
 | Awesome Hermes Agent plugin listing | <https://github.com/SamurAIGPT/awesome-hermes-agent#plugins> |
 | Gaia Skill Tree Hermes Tweet named skill | <https://github.com/mbtiongson1/gaia-skill-tree/blob/main/registry/named/xquik-dev/hermes-tweet.md> |
-| Claude Skill Registry Data Hermes Tweet archive | <https://github.com/majiayu000/claude-skill-registry-data/blob/main/api/hermes-tweet/metadata.json> |
+| Claude Skill Registry Data Hermes Tweet listing | <https://github.com/majiayu000/claude-skill-registry-data/blob/main/api/hermes-tweet/metadata.json> |
 | Awesome Hermes Use Cases X social automation use case | <https://github.com/aliaihub/awesome-hermes-usecases/blob/main/usecases/x-social-automation-toolset.md> |
 | Learn Hermes Agent skill-system tutorial | <https://github.com/longyunfeigu/learn-hermes-agent/blob/main/docs/en/s08-skill-system.md> |
 | Hermes Agent Chinese solution guide | <https://github.com/zcweah1981/awesome-hermes-agent-zh/blob/main/docs/02-%E7%8E%B0%E6%88%90%E6%96%B9%E6%A1%88/01-%E5%86%85%E5%AE%B9%E5%88%9B%E4%BD%9C%E4%B8%8E%E5%8F%91%E5%B8%83/05-X-Twitter%20%E5%86%85%E5%AE%B9%E4%B8%8E%E4%BA%92%E5%8A%A8%E5%8A%A9%E6%89%8B.md> |

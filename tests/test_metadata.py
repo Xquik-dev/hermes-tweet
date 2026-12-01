@@ -102,7 +102,7 @@ EXPECTED_LIVE_ECOSYSTEM_SURFACES = (
         "https://github.com/open-jarvis/OpenJarvis/blob/main/docs/user-guide/skills.md",
     ),
     (
-        "Claude Skill Registry Data Hermes Tweet archive",
+        "Claude Skill Registry Data Hermes Tweet listing",
         (
             "https://github.com/majiayu000/claude-skill-registry-data/blob/main/api/"
             "hermes-tweet/metadata.json"
