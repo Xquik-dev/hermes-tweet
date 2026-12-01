@@ -58,8 +58,11 @@ release machine.
 releases nothing.
 
 PyPI has no trusted publisher for `hermes-tweet`. A maintainer's PyPI token is
-the only way it publishes. `bin/release-local` reads that token from the
-Keychain item that `PYPI_KEYCHAIN_SERVICE` names.
+the only way it publishes. `bin/release-local` pipes that token from the
+Keychain item that `PYPI_KEYCHAIN_SERVICE` names into
+`scripts/limit_pypi_token.py`, which adds caveats that limit it to this project
+and 5 minutes. Only the limited token reaches the upload, and a wider or longer
+one stops it.
 
 Never create or publish the GitHub release manually.
 

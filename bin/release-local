@@ -143,6 +143,22 @@ pypi_matches_build() {
   done
 }
 
+# No shell variable or environment ever holds the Keychain token. It goes through a pipe into 1 short process, which returns a token for this project and 5 minutes, and only that one reaches the upload. The interpreter runs without the project's packages, so no dependency runs beside the token.
+limit_token() {
+  "$python" -I -S scripts/limit_pypi_token.py "$1"
+}
+
+upload() {
+  local python limited
+  python=$(uv python find --no-project 3.12) || fail "uv found no Python 3.12. Run uv python install 3.12, then rerun."
+  limited=$(read_token -w | limit_token mint) || fail "The PyPI token could not be limited to $package. Nothing was uploaded."
+  printf '%s' "$limited" | limit_token check || fail "The upload token is wider or longer than this release needs. Nothing was uploaded."
+  UV_PUBLISH_TOKEN=$limited uv publish \
+    --publish-url https://upload.pypi.org/legacy/ \
+    --check-url https://pypi.org/simple/ \
+    "${files[@]}"
+}
+
 step "Checking whether PyPI already has $package $version."
 pypi_status="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 "$pypi_api/$package/$version/json")" ||
   fail "Could not reach PyPI. Check network access, then rerun."
@@ -157,14 +173,7 @@ case "$pypi_status" in
       step "PyPI has no $package $version yet. The dry run skips the upload."
     else
       step "Uploading to PyPI with the token from the Keychain item named by PYPI_KEYCHAIN_SERVICE."
-      (
-        UV_PUBLISH_TOKEN=$(read_token -w)
-        export UV_PUBLISH_TOKEN
-        uv publish \
-          --publish-url https://upload.pypi.org/legacy/ \
-          --check-url https://pypi.org/simple/ \
-          "${files[@]}"
-      )
+      upload
     fi
     ;;
   *)
