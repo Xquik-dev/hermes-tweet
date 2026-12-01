@@ -6,10 +6,14 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import sys
+import time
 from pathlib import Path
 from typing import NamedTuple
 
 import pytest
+from scripts import limit_pypi_token
+from tests import pypi_tokens
 
 ROOT = Path(__file__).parents[1]
 BASH = shutil.which("bash") or "/bin/bash"
@@ -18,6 +22,11 @@ LIBRARY = r"""record() { printf '%s\n' "$1" >> "$RELEASE_EVENTS"; }
 leak() {
  seen=$(env | grep -cE "$SEEN_NAMES" || true)
  [ "$seen" = 0 ] || printf '%s\n' "$1" >> "$RELEASE_LEAKS"
+ wide "$1"
+}
+wide() {
+ ! env | grep -qF -- "$(cat "$RELEASE_WIDE")" ||
+  printf '%s saw the wide token\n' "$1" >> "$RELEASE_LEAKS"
 }
 """
 FAKES = {
@@ -40,8 +49,10 @@ case "$1" in
 esac
 """,
     "uv": r"""[ "$1" = publish ] || leak "uv $*"
+wide "uv $1"
 case "$*" in
  'version --short') echo 1.2.3;;
+ 'python find --no-project 3.12') echo "$RELEASE_PYTHON";;
  'run --locked --group dev python scripts/check_public_links.py') record links;;
  'run --locked --group dev python -m build --outdir '*)
   record "build at $SOURCE_DATE_EPOCH"
@@ -51,7 +62,8 @@ case "$*" in
   done;;
  'run --locked --group dev twine check '*) record metadata;;
  'publish '*)
-  [ "$UV_PUBLISH_TOKEN" = isolated-fixture-token ] && [ "$#" = 7 ] || exit 99
+  [ "$#" = 7 ] || exit 99
+  printf '%s' "$UV_PUBLISH_TOKEN" > "$RELEASE_UPLOAD"
   [ "$2 $3" = '--publish-url https://upload.pypi.org/legacy/' ] || exit 99
   [ "$4 $5" = '--check-url https://pypi.org/simple/' ] || exit 99
   [ -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ] || printf 'uv publish\n' >> "$RELEASE_LEAKS"
@@ -91,9 +103,16 @@ while [ "$#" -gt 1 ]; do shift; done
 [ -n "${PYPI_KEYCHAIN_SERVICE:-}" ] || exit 99
 [ "$1 $2 $3" = "find-generic-password -s $PYPI_KEYCHAIN_SERVICE" ] || exit 99
 [ "$RELEASE_CASE" != keychain ] || exit 44
-[ "${4:-}" != -w ] || echo isolated-fixture-token
+[ "${4:-}" != -w ] || cat "$RELEASE_WIDE"
 """,
     "sleep": 'record "sleep $1"\n',
+    "python-that-mints": r"""if [ "$4" = mint ]; then
+ cat > /dev/null
+ cat "$RELEASE_MINTED"
+else
+ "$REAL_PYTHON" "$@"
+fi
+""",
 }
 SEEN_NAMES = (
     "^(GITHUB_TOKEN|GH_TOKEN|HERMES_COMPAT_GITHUB_TOKEN|UV_PUBLISH_TOKEN"
@@ -140,6 +159,14 @@ printf 'checks\n' >> "$RELEASE_EVENTS"
 CHECKED = ["checks", "links", "build at 946684800", "metadata"]
 RELEASED = ["tag v1.2.3 abc", "push refs/tags/v1.2.3", "release v1.2.3"]
 PUBLISHER = "test-publisher"
+WIDE = pypi_tokens.fake(b'[3, "fake-user"]')
+LIMIT_FAILED = (
+    "release-local: The PyPI token could not be limited to hermes-tweet. Nothing was uploaded."
+)
+LIMIT_REFUSED = (
+    "release-local: The upload token is wider or longer than this release needs. "
+    "Nothing was uploaded."
+)
 DRY_RUN_END = "Dry run finished for hermes-tweet 1.2.3. Nothing was uploaded, tagged, or released."
 DIFFERENT = (
     "release-local: PyPI files differ from this build or are not visible yet. "
@@ -187,6 +214,8 @@ class Caller(NamedTuple):
     launch: tuple[str, ...] = (BASH,)
     route: tuple[tuple[str, str], ...] = ()
     service: str | None = PUBLISHER
+    wide: str = WIDE
+    minted: str = ""
 
 
 PLAIN = Caller()
@@ -200,7 +229,14 @@ def run_release(
     caller: Caller = PLAIN,
 ) -> tuple[int, list[str], str]:
     project = tmp_path / "project"
-    (project / "bin").mkdir(parents=True)
+    for folder in ("bin", "scripts"):
+        (project / folder).mkdir(parents=True)
+    limiter = project / "scripts/limit_pypi_token.py"
+    limiter.write_bytes((ROOT / "scripts/limit_pypi_token.py").read_bytes())
+    wide, upload, minted = tmp_path / "wide", tmp_path / "upload", tmp_path / "minted"
+    wide.write_text(caller.wide)
+    upload.touch()
+    minted.write_text(caller.minted)
     runner = project / "bin/release-local"
     runner.write_bytes((ROOT / "bin/release-local").read_bytes())
     runner.chmod(0o755)
@@ -236,6 +272,11 @@ def run_release(
         RELEASE_REMOTE=REMOTE_CASES.get(case, ("abc", ""))[1],
         RELEASE_JQ=REMOTE_STATE_JQ,
         RELEASE_LEAKS=str(leaks),
+        RELEASE_WIDE=str(wide),
+        RELEASE_UPLOAD=str(upload),
+        RELEASE_MINTED=str(minted),
+        REAL_PYTHON=sys.executable,
+        RELEASE_PYTHON=str(fakes / "python-that-mints") if caller.minted else sys.executable,
         SEEN_NAMES=SEEN_NAMES,
         PATH=f"{fakes}{os.pathsep}{os.environ['PATH']}",
     )
@@ -263,6 +304,13 @@ def run_release(
     output = result.stdout + result.stderr
     assert "isolated-" not in output
     assert leaks.read_text() == ""
+    assert caller.wide not in output
+    uploaded = upload.read_text()
+    assert bool(uploaded) == ("publish" in events.read_text().splitlines())
+    if uploaded:
+        assert uploaded not in output
+        limit_pypi_token.check(uploaded, int(time.time()))
+        assert pypi_tokens.verified_caveats(uploaded)[0] == b'[1, ["hermes-tweet"]]'
     assert PUBLISHER not in output
     released = "release v1.2.3" in events.read_text().splitlines()
     assert notes.read_text() == ("\n- Added.\n" if released else "")
@@ -366,3 +414,28 @@ def test_no_caller_setting_shows_a_token_to_another_command(
     )
     assert status == 0, last_line
     assert observed == [*CHECKED, "publish", "verify", *RELEASED]
+
+
+def test_a_token_that_cannot_be_limited_stops_the_release(tmp_path: Path) -> None:
+    status, observed, last_line = run_release(
+        tmp_path, [], "ready", "404", caller=Caller(wide="not-a-pypi-token")
+    )
+    assert (status, last_line) == (1, LIMIT_FAILED)
+    assert observed == CHECKED
+
+
+@pytest.mark.parametrize(
+    "minted",
+    [
+        WIDE,
+        pypi_tokens.fake(b'[1, ["hermes-tweet"]]'),
+        pypi_tokens.fake(b'[1, ["other-project"]]', b"[0, 9999999999, 0]"),
+        pypi_tokens.fake(b'[1, ["hermes-tweet"]]', b"[0, 9999999999, 0]"),
+    ],
+)
+def test_a_wider_or_longer_upload_token_is_refused(tmp_path: Path, minted: str) -> None:
+    status, observed, last_line = run_release(
+        tmp_path, [], "ready", "404", caller=Caller(minted=minted)
+    )
+    assert (status, last_line) == (1, LIMIT_REFUSED)
+    assert observed == CHECKED
