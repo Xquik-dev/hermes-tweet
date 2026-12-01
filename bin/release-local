@@ -38,11 +38,9 @@ github() {
   fi
 }
 
-run_checks() (
-  [[ -z "$status_token" ]] || export GH_TOKEN="$status_token"
-  [[ -z "$compat_token" ]] || export HERMES_COMPAT_GITHUB_TOKEN="$compat_token"
-  bin/check-local
-)
+run_checks() {
+  GH_TOKEN=$status_token HERMES_COMPAT_GITHUB_TOKEN=$compat_token bin/check-local
+}
 
 step() { echo "==> $1"; }
 fail() {
