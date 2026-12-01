@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
+from typing import NamedTuple
 
 import pytest
 
@@ -26,71 +27,91 @@ printf '%s\n' "$name" >> "$CHECK_EVENTS"
 [ "$CHECK_CASE$name" != changedcodeql-security ] || touch "$CHECK_DIRTY"
 [ "$CHECK_CASE" != "$name" ]
 """
-STUB = r"""record() {
+HEADER = "#!/usr/bin/env -S bash -p\n"
+LIBRARY = r"""record() {
  printf '%s\n' "$1" >> "$CHECK_EVENTS"
  [ "$CHECK_CASE" != "$1" ]
-}
-dirty() { [ "$CHECK_CASE" = dirty ] || [ -e "$CHECK_DIRTY" ]; }
-git() {
- case "$1 $2" in
-  'rev-parse HEAD') echo abc123;;
-  'status --porcelain') if dirty; then echo ' M README.md'; fi;;
-  'grep -nP')
-   printf '%s\n' ignores >> "$CHECK_EVENTS"
-   command git "$@";;
-  *) exit 99;;
- esac
-}
-gh() {
- [ "$1 $2" = 'api --silent' ] || exit 99
- case "$3" in
-  repos/Xquik-dev/hermes-tweet/commits/abc123) [ "$CHECK_CASE" != unpushed ];;
-  repos/Xquik-dev/hermes-tweet/statuses/abc123)
-   [ "$4 $6 $7 $8" = '-f -f context=xquik-local-checks -f' ] || exit 99
-   [ "$#" = 9 ] || exit 99
-   printf '%s: %s\n' "${5#state=}" "${9#description=}" >> "$CHECK_STATUSES";;
-  *) exit 99;;
- esac
 }
 leak() {
  seen=$(env | grep -cE "$SEEN_NAMES" || true)
  [ "$seen" = 0 ] || printf '%s\n' "$1" >> "$CHECK_LEAKS"
 }
-uv() {
- leak "$*"
- [ "$UV_PYTHON" = 3.12 ] && [ "${UV_PROJECT_ENVIRONMENT##*/}" = venv ] || exit 99
- case "$*" in
-  'sync --locked --group dev') record sync;;
-  'run --no-sync ruff format --check .') record format;;
-  'run --no-sync ruff check --ignore-noqa .') record lint;;
-  'run --no-sync basedpyright') record types;;
-  'run --no-sync mypy --any-exprs-report '*)
-   mkdir -p "$5"
-   anys=0
-   [ "$CHECK_CASE" != any ] || anys=1
-   printf 'Total %s 10 90.00%%\n' "$anys" > "$5/any-exprs.txt"
-   record mypy;;
-  'run --no-sync python scripts/check_hermes_agent_compat.py')
-   record "compatibility with token ${GITHUB_TOKEN:-none} ${GH_TOKEN:-none}";;
-  'run --no-sync python scripts/check_public_safety.py') record safety;;
-  'run --no-sync python scripts/check_license_headers.py') record licenses;;
-  "run --no-sync pytest $COVERAGE")
-   echo "===== 183 passed in 1.00s ====="
-   record tests;;
-  'run --no-sync bandit -c pyproject.toml -r hermes_tweet scripts fuzz') record bandit;;
-  'run --no-sync pip-audit') record audit;;
-  'run --no-sync python -m build --outdir '*) record "build at $SOURCE_DATE_EPOCH";;
-  'run --no-sync twine check '*) record metadata;;
-  *) exit 99;;
- esac
-}
-export -f record dirty git gh leak uv
-runner=$1; shift
-bash "$runner" "$@"
 """
+FAKES = {
+    "git": r"""leak "git $*"
+case "$1 $2" in
+ 'rev-parse HEAD') echo abc123;;
+ 'status --porcelain')
+  if [ "$CHECK_CASE" = dirty ] || [ -e "$CHECK_DIRTY" ]; then echo ' M README.md'; fi;;
+ 'grep -nP')
+  printf '%s\n' ignores >> "$CHECK_EVENTS"
+  "$REAL_GIT" "$@";;
+ *) exit 99;;
+esac
+""",
+    "gh": r"""[ "$1 $2" = 'api --silent' ] || exit 99
+case "$3" in
+ repos/Xquik-dev/hermes-tweet/commits/abc123) [ "$CHECK_CASE" != unpushed ];;
+ repos/Xquik-dev/hermes-tweet/statuses/abc123)
+  [ "$4 $6 $7 $8" = '-f -f context=xquik-local-checks -f' ] || exit 99
+  [ "$#" = 9 ] || exit 99
+  printf '%s: %s\n' "${5#state=}" "${9#description=}" >> "$CHECK_STATUSES";;
+ *) exit 99;;
+esac
+""",
+    "uv": r"""leak "$*"
+[ "$UV_PYTHON" = 3.12 ] && [ "${UV_PROJECT_ENVIRONMENT##*/}" = venv ] || exit 99
+case "$*" in
+ 'sync --locked --group dev') record sync;;
+ 'run --no-sync ruff format --check .') record format;;
+ 'run --no-sync ruff check --ignore-noqa .') record lint;;
+ 'run --no-sync basedpyright') record types;;
+ 'run --no-sync mypy --any-exprs-report '*)
+  mkdir -p "$5"
+  anys=0
+  [ "$CHECK_CASE" != any ] || anys=1
+  printf 'Total %s 10 90.00%%\n' "$anys" > "$5/any-exprs.txt"
+  record mypy;;
+ 'run --no-sync python scripts/check_hermes_agent_compat.py')
+  record "compatibility with token ${GITHUB_TOKEN:-none} ${GH_TOKEN:-none}";;
+ 'run --no-sync python scripts/check_public_safety.py') record safety;;
+ 'run --no-sync python scripts/check_license_headers.py') record licenses;;
+ "run --no-sync pytest $COVERAGE")
+  echo "===== 183 passed in 1.00s ====="
+  record tests;;
+ 'run --no-sync bandit -c pyproject.toml -r hermes_tweet scripts fuzz') record bandit;;
+ 'run --no-sync pip-audit') record audit;;
+ 'run --no-sync python -m build --outdir '*) record "build at $SOURCE_DATE_EPOCH";;
+ 'run --no-sync twine check '*) record metadata;;
+ *) exit 99;;
+esac
+""",
+}
+NO_OP = "() { :; }"
+READER = (
+    '() { printf \'%s\\n\' "git function $compat_token $status_token" >> "$CHECK_LEAKS";'
+    ' command git "$@"; }'
+)
+ROUTES: dict[str, tuple[tuple[str, str], ...]] = {
+    "plain": (),
+    "allexport": (("SHELLOPTS", "allexport"),),
+    "xtrace": (("SHELLOPTS", "xtrace"),),
+    "set function": (("SHELLOPTS", "allexport"), ("BASH_FUNC_set%%", NO_OP)),
+    "unset function": (("BASH_FUNC_unset%%", NO_OP),),
+    "exec function": (("BASH_FUNC_exec%%", NO_OP),),
+    "git function": (("BASH_FUNC_git%%", READER),),
+    "startup file": (("BASH_ENV", "startup.bash"),),
+}
+LAUNCHES: dict[str, tuple[str, ...]] = {
+    "by its path": (),
+    "with bash": (BASH,),
+    "with a traced bash": (BASH, "-x"),
+    "with a traced privileged bash": (BASH, "-px"),
+}
 COVERAGE = "--cov=hermes_tweet --cov=tests --cov-report=term-missing --cov-fail-under=100"
 COMPATIBILITY = "compatibility with token none none"
 COMPAT_FIXTURE = "public-read-fixture"
+STATUS_FIXTURE = "isolated-fixture-token"
 SEEN_NAMES = "^(GITHUB_TOKEN|GH_TOKEN|HERMES_COMPAT_GITHUB_TOKEN|compat_token|status_token)="
 CHECKS = [
     "sync",
@@ -137,13 +158,21 @@ PASSED = (
 INHERITED = ("UV_PYTHON", "UV_PROJECT_ENVIRONMENT")
 
 
+class Caller(NamedTuple):
+    launch: tuple[str, ...] = (BASH,)
+    route: tuple[tuple[str, str], ...] = ()
+
+
+PLAIN = Caller()
+
+
 def run_checks(
     tmp_path: Path,
     case: str,
     *arguments: str,
     source: str = "",
     compat_token: str = "",
-    shell_options: str = "",
+    caller: Caller = PLAIN,
 ) -> tuple[int, list[str], list[str]]:
     project = tmp_path / "project"
     for folder in ("bin", "scripts"):
@@ -153,6 +182,14 @@ def run_checks(
         (project / "probe.py").write_text(source)
     runner = project / "bin/check-local"
     runner.write_bytes((ROOT / "bin/check-local").read_bytes())
+    runner.chmod(0o755)
+    fakes = tmp_path / "fakes"
+    fakes.mkdir()
+    (fakes / "library.bash").write_text(LIBRARY)
+    for name, body in FAKES.items():
+        (fakes / name).write_text(f'{HEADER}. "${{0%/*}}/library.bash"\n{body}')
+        (fakes / name).chmod(0o755)
+    (tmp_path / "startup.bash").write_text("set -a\n")
     for name in ("codeql-security", "plugin-scan", "check_reproducible.sh"):
         (project / "scripts" / name).write_text(SCRIPT)
     events, statuses = tmp_path / "events", tmp_path / "statuses"
@@ -160,9 +197,11 @@ def run_checks(
     statuses.touch()
     (tmp_path / "leaks").touch()
     result = subprocess.run(
-        [BASH, "-c", STUB, "check-local-test", str(runner), *arguments],
+        [*caller.launch, str(runner), *arguments],
         env={
             **{key: value for key, value in os.environ.items() if key not in INHERITED},
+            "PATH": f"{fakes}{os.pathsep}{os.environ['PATH']}",
+            "REAL_GIT": GIT,
             "CHECK_CASE": case,
             "CHECK_EVENTS": str(events),
             "CHECK_STATUSES": str(statuses),
@@ -170,13 +209,14 @@ def run_checks(
             "COVERAGE": COVERAGE,
             "CHECK_LEAKS": str(tmp_path / "leaks"),
             "SEEN_NAMES": SEEN_NAMES,
-            "GITHUB_TOKEN": "isolated-fixture-token",
-            "GH_TOKEN": "isolated-fixture-token",
+            "GITHUB_TOKEN": STATUS_FIXTURE,
+            "GH_TOKEN": STATUS_FIXTURE,
             "compat_token": "exported-fixture",
             "status_token": "exported-fixture",
             **({"HERMES_COMPAT_GITHUB_TOKEN": compat_token} if compat_token else {}),
-            **({"SHELLOPTS": shell_options} if shell_options else {}),
+            **dict(caller.route),
         },
+        cwd=tmp_path,
         capture_output=True,
         text=True,
         check=False,
@@ -270,15 +310,31 @@ def test_unknown_option_stops_before_any_check(tmp_path: Path) -> None:
     assert report == ["check-local: unknown option --skip. Use --no-status or no option."]
 
 
-@pytest.mark.parametrize("shell_options", ["", "allexport"])
+@pytest.mark.parametrize("launch", LAUNCHES)
+@pytest.mark.parametrize("route", ROUTES)
 def test_only_the_compatibility_step_gets_its_dedicated_github_token(
-    tmp_path: Path, shell_options: str
+    tmp_path: Path, launch: str, route: str
 ) -> None:
     status, events, report = run_checks(
-        tmp_path, "ready", compat_token=COMPAT_FIXTURE, shell_options=shell_options
+        tmp_path,
+        "ready",
+        compat_token=COMPAT_FIXTURE,
+        caller=Caller(LAUNCHES[launch], ROUTES[route]),
     )
     assert status == 0, report
     assert f"compatibility with token {COMPAT_FIXTURE} none" in events
     assert (tmp_path / "leaks").read_text().splitlines() == [
         "run --no-sync python scripts/check_hermes_agent_compat.py"
     ]
+    printed = "\n".join(report)
+    assert COMPAT_FIXTURE not in printed
+    assert STATUS_FIXTURE not in printed
+
+
+def test_a_failed_check_fails_through_every_launch(tmp_path: Path) -> None:
+    for number, launch in enumerate(LAUNCHES.values()):
+        folder = tmp_path / str(number)
+        folder.mkdir()
+        status, events, _ = run_checks(folder, "lint", caller=Caller(launch))
+        assert status != 0
+        assert events == CHECKS[: CHECKS.index("lint") + 1]

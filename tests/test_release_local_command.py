@@ -7,87 +7,119 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
+from typing import NamedTuple
 
 import pytest
 
 ROOT = Path(__file__).parents[1]
 BASH = shutil.which("bash") or "/bin/bash"
-STUB = r"""record() { printf '%s\n' "$1" >> "$RELEASE_EVENTS"; }
-git() {
- case "$1" in
-  remote) echo git@github.com:Xquik-dev/hermes-tweet.git;;
-  status) [ "$RELEASE_CASE" != dirty ] || echo ' M README.md';;
-  symbolic-ref) if [ "$RELEASE_CASE" = branch ]; then echo topic; else echo master; fi;;
-  fetch) [ "$*" = 'fetch --quiet origin master' ] || exit 99;;
-  rev-parse)
-   case "$*" in
-    *refs/tags/*) return 1;;
-    *origin/master*) if [ "$RELEASE_CASE" = behind ]; then echo def; else echo abc; fi;;
-    *) echo abc;;
-   esac;;
-  ls-remote) [ "$RELEASE_CASE" = tagged ] || return 2;;
-  tag) record "tag $3 $6";;
-  push) record "push $3";;
-  *) exit 99;;
- esac
+HEADER = "#!/usr/bin/env -S bash -p\n"
+LIBRARY = r"""record() { printf '%s\n' "$1" >> "$RELEASE_EVENTS"; }
+leak() {
+ seen=$(env | grep -cE "$SEEN_NAMES" || true)
+ [ "$seen" = 0 ] || printf '%s\n' "$1" >> "$RELEASE_LEAKS"
 }
-uv() {
- case "$*" in
-  'version --short') echo 1.2.3;;
-  'run --locked --group dev python scripts/check_public_links.py') record links;;
-  'run --locked --group dev python -m build --outdir '*)
-   record "build at $SOURCE_DATE_EPOCH"
-   mkdir -p "$9"
-   for suffix in -py3-none-any.whl .tar.gz; do
-    echo fixture > "$9/hermes_tweet-1.2.3$suffix"
-   done;;
-  'run --locked --group dev twine check '*) record metadata;;
-  'publish '*)
-   [ "$UV_PUBLISH_TOKEN" = isolated-fixture-token ] && [ "$#" = 7 ] || exit 99
-   [ "$2 $3" = '--publish-url https://upload.pypi.org/legacy/' ] || exit 99
-   [ "$4 $5" = '--check-url https://pypi.org/simple/' ] || exit 99
-   record publish;;
-  *) exit 99;;
- esac
-}
-gh() {
- case "$1 $2" in
-  'auth status') :;;
-  'api repos/Xquik-dev/hermes-tweet/commits/'*/statuses)
-   [ "$3 $4" = '--paginate --jq' ] && [ "$5" = "$RELEASE_JQ" ] || exit 99
-   [ "$2" != "repos/Xquik-dev/hermes-tweet/commits/$RELEASE_REMOTE_COMMIT/statuses" ] ||
-    printf '%b' "$RELEASE_REMOTE";;
-  'release create')
-   [ "$3 ${4##*/} ${5##*/}" = "v1.2.3 $RELEASE_FILES" ] || exit 99
-   shift 5
-   [ "$*" = "--repo Xquik-dev/hermes-tweet $RELEASE_OPTIONS" ] || exit 99
-   record "release v1.2.3"
-   cat > "$RELEASE_NOTES";;
-  *) exit 99;;
- esac
-}
-curl() {
- case "$*" in
-  *--write-out*) printf '%s' "$RELEASE_PYPI";;
-  *)
-   record verify
-   digest=$(echo "$RELEASE_UPLOADED" | shasum -a 256 | cut -d ' ' -f 1)
-   echo "{\"sha256\":\"$digest\"}";;
- esac
- while [ "$#" -gt 1 ]; do shift; done
- [ "$1" = https://pypi.org/pypi/hermes-tweet/1.2.3/json ] || exit 99
-}
-security() {
- [ -n "${PYPI_KEYCHAIN_SERVICE:-}" ] || exit 99
- [ "$1 $2 $3" = "find-generic-password -s $PYPI_KEYCHAIN_SERVICE" ] || exit 99
- [ "$RELEASE_CASE" != keychain ] || return 44
- [ "${4:-}" != -w ] || echo isolated-fixture-token
-}
-sleep() { record "sleep $1"; }
-export -f record git uv gh curl security sleep
-runner=$1; shift
-bash "$runner" "$@"
 """
+FAKES = {
+    "git": r"""leak "git $1"
+case "$1" in
+ remote) echo git@github.com:Xquik-dev/hermes-tweet.git;;
+ status) [ "$RELEASE_CASE" != dirty ] || echo ' M README.md';;
+ symbolic-ref) if [ "$RELEASE_CASE" = branch ]; then echo topic; else echo master; fi;;
+ fetch) [ "$*" = 'fetch --quiet origin master' ] || exit 99;;
+ rev-parse)
+  case "$*" in
+   *refs/tags/*) exit 1;;
+   *origin/master*) if [ "$RELEASE_CASE" = behind ]; then echo def; else echo abc; fi;;
+   *) echo abc;;
+  esac;;
+ ls-remote) [ "$RELEASE_CASE" = tagged ] || exit 2;;
+ tag) record "tag $3 $6";;
+ push) record "push $3";;
+ *) exit 99;;
+esac
+""",
+    "uv": r"""[ "$1" = publish ] || leak "uv $*"
+case "$*" in
+ 'version --short') echo 1.2.3;;
+ 'run --locked --group dev python scripts/check_public_links.py') record links;;
+ 'run --locked --group dev python -m build --outdir '*)
+  record "build at $SOURCE_DATE_EPOCH"
+  mkdir -p "$9"
+  for suffix in -py3-none-any.whl .tar.gz; do
+   echo fixture > "$9/hermes_tweet-1.2.3$suffix"
+  done;;
+ 'run --locked --group dev twine check '*) record metadata;;
+ 'publish '*)
+  [ "$UV_PUBLISH_TOKEN" = isolated-fixture-token ] && [ "$#" = 7 ] || exit 99
+  [ "$2 $3" = '--publish-url https://upload.pypi.org/legacy/' ] || exit 99
+  [ "$4 $5" = '--check-url https://pypi.org/simple/' ] || exit 99
+  [ -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ] || printf 'uv publish\n' >> "$RELEASE_LEAKS"
+  record publish;;
+ *) exit 99;;
+esac
+""",
+    "gh": r"""[ "${GH_TOKEN:-}" = isolated-status-token ] || exit 98
+[ -z "${GITHUB_TOKEN:-}${UV_PUBLISH_TOKEN:-}" ] || printf 'gh\n' >> "$RELEASE_LEAKS"
+case "$1 $2" in
+ 'auth status') :;;
+ 'api repos/Xquik-dev/hermes-tweet/commits/'*/statuses)
+  [ "$3 $4" = '--paginate --jq' ] && [ "$5" = "$RELEASE_JQ" ] || exit 99
+  [ "$2" != "repos/Xquik-dev/hermes-tweet/commits/$RELEASE_REMOTE_COMMIT/statuses" ] ||
+   printf '%b' "$RELEASE_REMOTE";;
+ 'release create')
+  [ "$3 ${4##*/} ${5##*/}" = "v1.2.3 $RELEASE_FILES" ] || exit 99
+  shift 5
+  [ "$*" = "--repo Xquik-dev/hermes-tweet $RELEASE_OPTIONS" ] || exit 99
+  record "release v1.2.3"
+  cat > "$RELEASE_NOTES";;
+ *) exit 99;;
+esac
+""",
+    "curl": r"""leak curl
+case "$*" in
+ *--write-out*) printf '%s' "$RELEASE_PYPI";;
+ *)
+  record verify
+  digest=$(echo "$RELEASE_UPLOADED" | shasum -a 256 | cut -d ' ' -f 1)
+  echo "{\"sha256\":\"$digest\"}";;
+esac
+while [ "$#" -gt 1 ]; do shift; done
+[ "$1" = https://pypi.org/pypi/hermes-tweet/1.2.3/json ] || exit 99
+""",
+    "security": r"""leak security
+[ -n "${PYPI_KEYCHAIN_SERVICE:-}" ] || exit 99
+[ "$1 $2 $3" = "find-generic-password -s $PYPI_KEYCHAIN_SERVICE" ] || exit 99
+[ "$RELEASE_CASE" != keychain ] || exit 44
+[ "${4:-}" != -w ] || echo isolated-fixture-token
+""",
+    "sleep": 'record "sleep $1"\n',
+}
+SEEN_NAMES = (
+    "^(GITHUB_TOKEN|GH_TOKEN|HERMES_COMPAT_GITHUB_TOKEN|UV_PUBLISH_TOKEN"
+    "|compat_token|status_token)="
+)
+NO_OP = "() { :; }"
+READER = (
+    '() { printf \'%s\\n\' "git function $compat_token $status_token" >> "$RELEASE_LEAKS";'
+    ' command git "$@"; }'
+)
+ROUTES: dict[str, tuple[tuple[str, str], ...]] = {
+    "plain": (),
+    "allexport": (("SHELLOPTS", "allexport"),),
+    "xtrace": (("SHELLOPTS", "xtrace"),),
+    "set function": (("SHELLOPTS", "allexport"), ("BASH_FUNC_set%%", NO_OP)),
+    "unset function": (("BASH_FUNC_unset%%", NO_OP),),
+    "exec function": (("BASH_FUNC_exec%%", NO_OP),),
+    "git function": (("BASH_FUNC_git%%", READER),),
+    "startup file": (("BASH_ENV", "startup.bash"),),
+}
+LAUNCHES: dict[str, tuple[str, ...]] = {
+    "by its path": (),
+    "with bash": (BASH,),
+    "with a traced bash": (BASH, "-x"),
+    "with a traced privileged bash": (BASH, "-px"),
+}
 REMOTE_STATE_JQ = '.[] | select(.context == "xquik-local-checks") | "\\(.creator.login) \\(.state)"'
 RUNNER = "burak-bayir"
 REMOTE_CASES = {
@@ -99,7 +131,12 @@ REMOTE_CASES = {
     "remote-other-account-newer": ("abc", f"someone-else success\\n{RUNNER} failure\\n"),
     "remote-other-commit": ("def", f"{RUNNER} success\\n"),
 }
-CHECKS = "#!/usr/bin/env bash\nprintf 'checks\\n' >> \"$RELEASE_EVENTS\"\n"
+CHECKS = r"""#!/usr/bin/env -S bash -p
+[ "${GH_TOKEN:-}" = isolated-status-token ] || exit 98
+[ "${HERMES_COMPAT_GITHUB_TOKEN:-}" = isolated-compat-token ] || exit 98
+[ -z "${GITHUB_TOKEN:-}${UV_PUBLISH_TOKEN:-}" ] || printf 'checks\n' >> "$RELEASE_LEAKS"
+printf 'checks\n' >> "$RELEASE_EVENTS"
+"""
 CHECKED = ["checks", "links", "build at 946684800", "metadata"]
 RELEASED = ["tag v1.2.3 abc", "push refs/tags/v1.2.3", "release v1.2.3"]
 PUBLISHER = "test-publisher"
@@ -146,13 +183,36 @@ REFUSALS: list[tuple[list[str], str, str, tuple[int, str]]] = [
 ]
 
 
+class Caller(NamedTuple):
+    launch: tuple[str, ...] = (BASH,)
+    route: tuple[tuple[str, str], ...] = ()
+    service: str | None = PUBLISHER
+
+
+PLAIN = Caller()
+
+
 def run_release(
-    tmp_path: Path, arguments: list[str], case: str, pypi: str, service: str | None = PUBLISHER
+    tmp_path: Path,
+    arguments: list[str],
+    case: str,
+    pypi: str,
+    caller: Caller = PLAIN,
 ) -> tuple[int, list[str], str]:
     project = tmp_path / "project"
     (project / "bin").mkdir(parents=True)
     runner = project / "bin/release-local"
     runner.write_bytes((ROOT / "bin/release-local").read_bytes())
+    runner.chmod(0o755)
+    fakes = tmp_path / "fakes"
+    fakes.mkdir()
+    (fakes / "library.bash").write_text(LIBRARY)
+    for name, body in FAKES.items():
+        (fakes / name).write_text(f'{HEADER}. "${{0%/*}}/library.bash"\n{body}')
+        (fakes / name).chmod(0o755)
+    (tmp_path / "startup.bash").write_text("set -a\n")
+    leaks = tmp_path / "leaks"
+    leaks.touch()
     checks = project / "bin/check-local"
     checks.write_text(CHECKS)
     checks.chmod(0o755)
@@ -175,18 +235,34 @@ def run_release(
         RELEASE_REMOTE_COMMIT=REMOTE_CASES.get(case, ("abc", ""))[0],
         RELEASE_REMOTE=REMOTE_CASES.get(case, ("abc", ""))[1],
         RELEASE_JQ=REMOTE_STATE_JQ,
+        RELEASE_LEAKS=str(leaks),
+        SEEN_NAMES=SEEN_NAMES,
+        PATH=f"{fakes}{os.pathsep}{os.environ['PATH']}",
     )
-    if service is not None:
-        environment["PYPI_KEYCHAIN_SERVICE"] = service
+    environment.update(
+        {
+            "GH_TOKEN": "isolated-status-token",
+            "GITHUB_TOKEN": "isolated-status-token",
+            "HERMES_COMPAT_GITHUB_TOKEN": "isolated-compat-token",
+            "UV_PUBLISH_TOKEN": "isolated-inherited-token",
+            "compat_token": "exported-fixture",
+            "status_token": "exported-fixture",
+            **dict(caller.route),
+        }
+    )
+    if caller.service is not None:
+        environment["PYPI_KEYCHAIN_SERVICE"] = caller.service
     result = subprocess.run(
-        [BASH, "-c", STUB, "release-local-test", str(runner), *arguments],
+        [*caller.launch, str(runner), *arguments],
         env=environment,
+        cwd=tmp_path,
         capture_output=True,
         text=True,
         check=False,
     )
     output = result.stdout + result.stderr
-    assert "isolated-fixture-token" not in output
+    assert "isolated-" not in output
+    assert leaks.read_text() == ""
     assert PUBLISHER not in output
     released = "release v1.2.3" in events.read_text().splitlines()
     assert notes.read_text() == ("\n- Added.\n" if released else "")
@@ -213,7 +289,9 @@ def test_release_uploads_once_then_tags_and_releases(
 def test_dry_run_needs_no_token_and_releases_nothing(
     tmp_path: Path, case: str, pypi: str, events: list[str]
 ) -> None:
-    status, observed, last_line = run_release(tmp_path, ["--dry-run"], case, pypi, service=None)
+    status, observed, last_line = run_release(
+        tmp_path, ["--dry-run"], case, pypi, caller=Caller(service=None)
+    )
     assert status == 0, last_line
     assert observed == events
     assert last_line == DRY_RUN_END
@@ -239,7 +317,9 @@ def test_release_refuses_before_any_upload(
 def test_release_stops_when_the_token_item_is_not_named(
     tmp_path: Path, service: str | None
 ) -> None:
-    status, observed, last_line = run_release(tmp_path, [], "ready", "404", service=service)
+    status, observed, last_line = run_release(
+        tmp_path, [], "ready", "404", caller=Caller(service=service)
+    )
     assert status == 1
     assert last_line == NO_ITEM_NAME
     assert observed == []
@@ -261,7 +341,9 @@ def test_release_stops_when_the_token_item_is_not_named(
 def test_dry_run_skips_local_checks_only_after_they_passed_on_a_check_host(
     tmp_path: Path, case: str, events: list[str]
 ) -> None:
-    status, observed, last_line = run_release(tmp_path, ["--dry-run"], case, "404", service=None)
+    status, observed, last_line = run_release(
+        tmp_path, ["--dry-run"], case, "404", caller=Caller(service=None)
+    )
     assert status == 0, last_line
     assert observed == events
 
@@ -272,3 +354,15 @@ def test_release_after_a_passing_check_host_run_uploads_without_local_checks(
     status, observed, last_line = run_release(tmp_path, [], "remote-success", "404")
     assert status == 0, last_line
     assert observed == [*CHECKED[1:], "publish", "verify", *RELEASED]
+
+
+@pytest.mark.parametrize("launch", LAUNCHES)
+@pytest.mark.parametrize("route", ROUTES)
+def test_no_caller_setting_shows_a_token_to_another_command(
+    tmp_path: Path, launch: str, route: str
+) -> None:
+    status, observed, last_line = run_release(
+        tmp_path, [], "ready", "404", caller=Caller(LAUNCHES[launch], ROUTES[route])
+    )
+    assert status == 0, last_line
+    assert observed == [*CHECKED, "publish", "verify", *RELEASED]
