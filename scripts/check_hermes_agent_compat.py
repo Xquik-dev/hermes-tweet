@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 USER_AGENT: Final = "HermesTweetHermesAgentCompat/1.0"
 LATEST_RELEASE_URL: Final = "https://api.github.com/repos/NousResearch/hermes-agent/releases/latest"
 SOURCE_URL: Final = "https://raw.githubusercontent.com/NousResearch/hermes-agent"
-REVIEWED_RELEASE: Final = "v0.23.6"
+REVIEWED_RELEASE: Final = "v1.0.0"
 DEVELOPMENT_BRANCH: Final = "main"
 DOC_TIMEOUT_SECONDS: Final = 30.0
 RETRY_DELAYS_SECONDS: Final = (2.0, 8.0)
@@ -103,7 +103,7 @@ PAGE_CHECKS: Final = (
 SOURCE_CHECKS: Final = (
     SourceCheck(
         path="hermes_cli/plugins.py",
-        expected_sha="f8b68f9b6e86888db46c9aa80fd18aa953d0d7ae",
+        expected_sha="89dd01fb340359c1b9653e99cc7c9ef8a0038e2d",
         required_terms=(
             "ENTRY_POINTS_GROUP",
             "discover_entrypoint_manifests",
@@ -115,7 +115,7 @@ SOURCE_CHECKS: Final = (
     ),
     SourceCheck(
         path="hermes_cli/plugins_context.py",
-        expected_sha="094169a85ae80b055cabe7b6ff5f46eaabec0647",
+        expected_sha="5c68264073aa61eda1de540b50c1ffca8cd293a8",
         required_terms=(
             "def register_tool",
             "def register_command",
@@ -127,7 +127,7 @@ SOURCE_CHECKS: Final = (
     ),
     SourceCheck(
         path="hermes_cli/plugins_content.py",
-        expected_sha="eee86d6ad0ee3c5e4a42cdf7bafeb06066a76520",
+        expected_sha="74ecf2598f950a595a2a123a7ee62ad59d896c4a",
         required_terms=(
             "def register_skill",
             "SKILL.md not found",
@@ -136,7 +136,7 @@ SOURCE_CHECKS: Final = (
     ),
     SourceCheck(
         path="tools/registry.py",
-        expected_sha="08da17c560915a1ed5a620c4988c2dd0c1427748",
+        expected_sha="cdb33762d9fdf370ddba65d7f7445e7403ab9d7f",
         required_terms=(
             "check_fn",
             "requires_env",
@@ -148,7 +148,7 @@ SOURCE_CHECKS: Final = (
     ),
     SourceCheck(
         path="hermes_cli/plugins_cmd.py",
-        expected_sha="137bfc3c9b6d16ff459528b1cc25f1e32aff461a",
+        expected_sha="5c03af1c174112dfd3e6ef3312e32051d2a80fc0",
         required_terms=(
             "_resolve_plugin_key",
             "_scan_plugin_tree",
@@ -163,7 +163,7 @@ SOURCE_CHECKS: Final = (
     ),
     SourceCheck(
         path="hermes_cli/plugins_cmd_install.py",
-        expected_sha="e531d1d3b1c425d50d971158b695bc641d4a529d",
+        expected_sha="78a566709c0277863e02959a2b6f4feb306746be",
         required_terms=(
             "def cmd_install",
             "_prompt_plugin_env_vars",
@@ -175,7 +175,7 @@ SOURCE_CHECKS: Final = (
     ),
     SourceCheck(
         path="hermes_cli/subcommands/plugins.py",
-        expected_sha="e732c65b0f9e84803472536061ca4510926352cb",
+        expected_sha="b9dc3cad5d58ba3bc81f32152dedb3a93d613226",
         required_terms=(
             "--enable",
             "--no-enable",
@@ -186,7 +186,7 @@ SOURCE_CHECKS: Final = (
     ),
     SourceCheck(
         path="pm/plugin_declarations.py",
-        expected_sha="4138b3031fcc77f9533c475fcc62b78859f9452e",
+        expected_sha="6ac9cb4ddd258f104bad59069a9f397c1ab055ed",
         required_terms=(
             "python_runtime",
             "external",
