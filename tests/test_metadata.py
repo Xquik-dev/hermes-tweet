@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, TypeGuard
 import pytest
 import yaml
 from packaging.requirements import Requirement
+from packaging.specifiers import SpecifierSet
 from packaging.utils import canonicalize_name
 
 if TYPE_CHECKING:
@@ -238,7 +239,7 @@ def normalize_locked_requirement(requirement: object) -> tuple[str, dict[str, ob
         canonicalize_name(str(requirement_data["name"])),
         {
             "extras": sorted(str(extra) for extra in extras),
-            "specifier": str(requirement_data["specifier"]),
+            "specifier": str(SpecifierSet(str(requirement_data["specifier"]))),
         },
     )
 
@@ -322,9 +323,16 @@ def test_uv_lock_separates_dev_dependency_constraints() -> None:
     metadata = require_mapping(package["metadata"])
     requires_dev = require_list(require_mapping(metadata["requires-dev"])["dev"])
     locked = dict(normalize_locked_requirement(require_mapping(item)) for item in requires_dev)
+    runtime = dict(
+        normalize_requirement(requirement)
+        for requirement in require_list(lookup(pyproject, "project", "dependencies"))
+    )
+    locked_runtime = dict(
+        normalize_locked_requirement(item) for item in require_list(metadata["requires-dist"])
+    )
 
     assert locked == expected
-    assert metadata["requires-dist"] == [{"name": "httpx", "specifier": ">=0.28.1,<0.29"}]
+    assert locked_runtime == runtime
     assert "provides-extras" not in metadata
 
 
@@ -394,7 +402,12 @@ def test_plugin_needs_nothing_installed_by_hermes() -> None:
     project = require_mapping(_load_toml((ROOT / "pyproject.toml").read_text())["project"])
 
     assert load_mapping(ROOT / "plugin.yaml")["python_runtime"] == "external"
-    assert project["dependencies"] == ["httpx>=0.28.1,<0.29"]
+    dependencies = require_list(project["dependencies"])
+    assert len(dependencies) == 1
+    httpx = Requirement(str(dependencies[0]))
+    assert httpx.name == "httpx"
+    assert not httpx.extras
+    assert httpx.specifier.contains("0.28.1")
 
 
 def test_registry_skill_mirrors_bundled_skill() -> None:

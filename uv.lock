@@ -611,7 +611,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "httpx", specifier = ">=0.28.1,<0.29" }]
+requires-dist = [{ name = "httpx", specifier = ">=0.28.1,<0.30" }]
 
 [package.metadata.requires-dev]
 dev = [
