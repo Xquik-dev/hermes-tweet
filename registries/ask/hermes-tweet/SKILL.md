@@ -44,8 +44,8 @@ capabilities:
 
 # Hermes Tweet
 
-Use this ASK-compatible wrapper to add Hermes Tweet to Hermes Agent. It connects
-Twitter search and X automation through Xquik.
+Use this ASK-compatible wrapper for the native Hermes Tweet plugin in
+Hermes Agent. It connects Twitter search and X (Twitter) automation through Xquik.
 
 ## Install
 

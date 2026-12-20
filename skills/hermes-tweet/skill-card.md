@@ -18,7 +18,7 @@ signature verification steps.
 
 Hermes Tweet lets Hermes Agent users discover X (Twitter) endpoints and run
 authenticated reads. It also runs explicitly approved workflow actions through
-bundled tools.
+bundled Hermes Tweet tools.
 
 Use it for these tasks.
 
