@@ -35,7 +35,7 @@ metadata:
 required_environment_variables:
   - name: XQUIK_API_KEY
     prompt: Xquik API key
-    help: Create an API key at https://dashboard.xquik.com
+    help: Create an API key at https://dashboard.xquik.com/en/api-keys
     required_for: tweet_read, /xstatus, /xtrends, and authenticated Xquik API calls
 capabilities:
   shell:
@@ -63,7 +63,7 @@ capabilities:
     - tweet_action
 ---
 
-# Hermes Tweet
+# `hermes-tweet`
 
 ## Overview
 
@@ -71,7 +71,7 @@ Discover catalog-listed Xquik routes and run authenticated reads without guessed
 Private or state-changing operations require the action gate and user approval.
 Enable `tweet_action` only after the user approves its endpoint, payload, account, and effects.
 
-## When to use Hermes Tweet
+## When to use this plugin
 
 Use this Hermes Twitter Skill for X/Twitter research, social listening,
 monitoring, and support triage. It also covers tweet search, creator research,

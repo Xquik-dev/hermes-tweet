@@ -392,7 +392,7 @@ def test_plugin_manifests_keep_install_prompt_contract() -> None:
         {
             "name": "XQUIK_API_KEY",
             "description": "Xquik API key. Create one in the Xquik dashboard.",
-            "url": "https://dashboard.xquik.com",
+            "url": "https://dashboard.xquik.com/en/api-keys",
             "secret": True,
         }
     ]
@@ -479,7 +479,7 @@ def test_marketplace_skill_contract(relative_path: str) -> None:
         {
             "name": "XQUIK_API_KEY",
             "prompt": "Xquik API key",
-            "help": "Create an API key at https://dashboard.xquik.com",
+            "help": "Create an API key at https://dashboard.xquik.com/en/api-keys",
             "required_for": ("tweet_read, /xstatus, /xtrends, and authenticated Xquik API calls"),
         }
     ]

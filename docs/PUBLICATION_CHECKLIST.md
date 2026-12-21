@@ -90,7 +90,7 @@ uv run --python 3.12 --group dev python -m build
 uv run --python 3.12 --group dev twine check dist/*
 ```
 
-## Hermes Agent compatibility gate
+## Compatibility gate
 
 Before changing plugin registration, manifests, install docs, or release
 metadata, verify the current official Hermes Agent plugin docs and source.

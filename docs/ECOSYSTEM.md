@@ -72,10 +72,10 @@ Use these concrete phrases in public docs when they match the workflow.
 
 - Hermes Agent Twitter plugin
 - Hermes Agent X plugin
-- X/Twitter automation for Hermes Agent
+- X (Twitter) automation for Hermes Agent
 - Search tweets from Hermes Agent
 - Read tweet replies from Hermes Agent
-- Monitor tweets and X trends
+- Monitor tweets and Twitter trends
 - Post tweets and replies with approval gates
 - Automate X actions through Hermes tools
 

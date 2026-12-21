@@ -1,4 +1,4 @@
-# Agent Guide for Hermes Tweet
+# Contributor guide
 
 This file tells coding agents how to change this repository.
 Hermes Tweet is a Hermes Agent plugin for X (Twitter) search and approved X actions.

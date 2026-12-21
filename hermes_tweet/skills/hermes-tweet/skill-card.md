@@ -1,4 +1,4 @@
-# Hermes Tweet Skill card
+# Skill card
 
 This is a public self-assessment, not NVIDIA verification.
 

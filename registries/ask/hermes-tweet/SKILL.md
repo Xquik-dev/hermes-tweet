@@ -42,7 +42,7 @@ capabilities:
     - tweet_action
 ---
 
-# Hermes Tweet
+# `hermes-tweet`
 
 Use this ASK-compatible wrapper for the native Hermes Tweet plugin in
 Hermes Agent. It connects Twitter search and X (Twitter) automation through Xquik.
@@ -61,7 +61,7 @@ Review Hermes security-scan warnings. Dangerous plugins are blocked.
 Set `XQUIK_API_KEY` in the Hermes runtime environment before using authenticated
 read or action tools. Do not paste the key into chat.
 
-## When to use Hermes Tweet
+## When to use this plugin
 
 Use Hermes Tweet for these tasks.
 

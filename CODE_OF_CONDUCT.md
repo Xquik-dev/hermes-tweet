@@ -1,4 +1,4 @@
-# Code Of Conduct
+# Code of conduct
 
 Be respectful, direct, and constructive.
 
