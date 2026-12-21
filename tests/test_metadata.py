@@ -23,8 +23,8 @@ CLAW_HUB_URL = "https://clawhub.ai/xquik/hermes-tweet"
 EXPECTED_TOOLS = ["tweet_explore", "tweet_read", "tweet_action"]
 EXPECTED_PUBLIC_PACKAGE_DESCRIPTION = (
     "Cheapest X (Twitter) API plugin for Hermes Agent from $0.00015 per result. "
-    "Search posts & tweets, monitor accounts, export followers & run approved X "
-    "actions. Not affiliated with X Corp."
+    "Twitter search for posts & tweets, monitoring, follower exports & "
+    "approved X actions. Not affiliated with X Corp."
 )
 EXPECTED_OPTIONAL_ENV = ["XQUIK_BASE_URL", "HERMES_TWEET_ENABLE_ACTIONS"]
 EXPECTED_SKILL_CAPABILITY_ENV = [

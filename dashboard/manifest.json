@@ -1,7 +1,7 @@
 {
   "name": "hermes-tweet",
   "label": "Hermes Tweet",
-  "description": "Cheapest X (Twitter) API plugin for Hermes Agent from $0.00015 per result. Search posts & tweets, monitor accounts, export followers & run approved X actions. Not affiliated with X Corp.",
+  "description": "Cheapest X (Twitter) API plugin for Hermes Agent from $0.00015 per result. Twitter search for posts & tweets, monitoring, follower exports & approved X actions. Not affiliated with X Corp.",
   "version": "0.1.17",
   "slots": ["tools"]
 }
