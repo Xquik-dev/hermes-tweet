@@ -47,4 +47,4 @@ Expect these results.
 
 For Hermes Agent v0.16.0, do not use `hermes -z "/xstatus"` as a slash-command smoke
 test. One-shot `-z` treats that text as a model prompt. Verify slash commands in
-an active CLI or gateway session, or through the plugin registry tests.
+an active CLI or gateway session. You can also run the plugin registry tests.

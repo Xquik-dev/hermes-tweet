@@ -44,8 +44,8 @@ capabilities:
 
 # Hermes Tweet
 
-Use this ASK-compatible wrapper when a Hermes Agent user needs the native Hermes
-Tweet plugin for X/Twitter automation through Xquik.
+Use this ASK-compatible wrapper for the native Hermes Tweet plugin in
+Hermes Agent. It connects Twitter search and X (Twitter) automation through Xquik.
 
 ## Install
 
@@ -76,8 +76,9 @@ Use Hermes Tweet for these tasks.
 
 1. Use `tweet_explore` to find the catalog endpoint.
 2. Use `tweet_read` for public read-only endpoints.
-3. Use `tweet_action` only for approved writes, private reads, monitors,
-   webhooks, extraction jobs, giveaway draws, or media operations.
+3. Use `tweet_action` only for approved writes, private reads, monitors, and
+   webhooks. It also handles extraction jobs, giveaway draws, and media
+   operations.
 
 ## Safety
 
@@ -95,14 +96,14 @@ Use Hermes Tweet for these tasks.
   the enabled Hermes Tweet toolset.
 - **Network.** Call only catalog-listed Xquik API routes through those tools.
   Do not create direct HTTP fallbacks.
-- **Files.** Do not write files, logs, screenshots, cached payloads, or
-  credentials unless the user asks for an explicit export workflow.
+- **Files.** Never write files, logs, screenshots, cached payloads, or
+  credentials. Only write files when the user asks for an export workflow.
 - **Environment.** Check only whether `XQUIK_API_KEY`,
   `HERMES_TWEET_ENABLE_ACTIONS`, and `HERMES_ENABLE_PROJECT_PLUGINS` are
   configured. Never request or echo values.
 - **Output.** Return concise Markdown summaries, action previews, or JSON-like tool
   payloads. `tweet_action` may change account or workflow state only after
   explicit approval.
-- **Release gate.** Do not present this Skill as NVIDIA-verified unless the release
-  includes a clean SkillSpector review, `skill-card.md`, Tier-3 eval data,
-  `BENCHMARK.md`, `skill.oms.sig`, and signature verification instructions.
+- **Release gate.** Never claim NVIDIA verification without a clean SkillSpector
+  review, `skill-card.md`, and Tier-3 eval data. The release also needs
+  `BENCHMARK.md`, `skill.oms.sig`, and signature verification steps.
