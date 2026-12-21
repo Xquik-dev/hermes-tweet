@@ -189,7 +189,7 @@ No monthly subscription is required, and no free tier is offered on any plan or 
 - **Active monitors.** 30 credits per active monitor-hour. 1-second checks, stored events, and signed webhooks are included.
 - **Zero-charge guarantee.** 0 credits on empty, failed, duplicate, or filtered searches.
 
-Compare live [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or check [billing](https://dashboard.xquik.com/en/billing).
+Compare live [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) and X (Twitter) API cost for every route, or check [billing](https://dashboard.xquik.com/en/billing).
 
 ### Migrating from TwitterAPI.io
 
@@ -255,7 +255,8 @@ bin/check-local
 
 ### Do I need an X (Twitter) developer account?
 
-No. Public reads and search run on Xquik's own infrastructure with 1 Xquik API key.
+No. Run Twitter search without account credentials using 1 Xquik API key.
+Public reads and search run on Xquik's own infrastructure.
 Connected X (Twitter) accounts serve only posting and write actions such as creating posts, replies, likes, reposts, bookmarks, follows, and direct messages.
 
 ### Is this the official X (Twitter) API?
