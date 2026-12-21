@@ -25,7 +25,7 @@
   "interface": {
     "displayName": "Hermes Tweet",
     "shortDescription": "Search and monitor X/Twitter with approved actions.",
-    "longDescription": "Hermes Tweet adds Twitter search, replies, monitoring, and approved X actions to Hermes Agent. It keeps account changes behind explicit approval.",
+    "longDescription": "Hermes Tweet adds Twitter search, tweet replies, and monitoring to Hermes Agent. It also runs approved X actions and keeps account changes behind explicit approval.",
     "developerName": "Xquik",
     "category": "Productivity",
     "capabilities": [

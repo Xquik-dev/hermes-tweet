@@ -73,9 +73,9 @@ Enable `tweet_action` only after the user approves its endpoint, payload, accoun
 
 ## When to use Hermes Tweet
 
-Use this Hermes Twitter Skill for tweet search, monitoring, social listening,
-and support triage. It also covers creator research, giveaway audits, community
-audits, and controlled publishing.
+Use this Hermes Twitter Skill for X/Twitter research, social listening,
+monitoring, and support triage. It also covers tweet search, creator research,
+giveaway audits, community audits, and controlled publishing.
 
 Use `tweet_explore` first when a user asks for a capability or Xquik API route.
 Use `tweet_read` only after a read-only endpoint is known. Use `tweet_action`
