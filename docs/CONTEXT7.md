@@ -1,6 +1,6 @@
-# Context7 guide
+# Context7 Guide
 
-Use this page as the compact Context7-facing guide for Hermes Tweet. It focuses
+Use this page as the compact Context7-facing guide for Hermes Tweet, the Xquik X (Twitter) data API plugin for Hermes Agent. It focuses
 on install, auth, safe tool use, and smoke tests for coding agents.
 
 ## Install
@@ -38,6 +38,7 @@ also runs the Hermes runtime locally.
 
 ## Configure
 
+Sign up at [dashboard.xquik.com/en/signup](https://dashboard.xquik.com/en/signup).
 Create an API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys). Set it in the runtime environment.
 
 ```bash
@@ -112,6 +113,12 @@ If you edit `~/.hermes/.env` during an active Hermes CLI session, run
 
 - [GitHub repository](https://github.com/Xquik-dev/hermes-tweet)
 - [Repository guide](https://github.com/Xquik-dev/hermes-tweet#readme)
+- [Xquik docs](https://docs.xquik.com)
+- [Xquik llms.txt](https://xquik.com/llms.txt)
+- [Docs llms.txt](https://docs.xquik.com/llms.txt)
+- [Guest Wallets](https://docs.xquik.com/guides/guest-wallets)
+- [MPP quickstart](https://docs.xquik.com/mpp/quickstart)
+- [MCP guide](https://docs.xquik.com/mcp/overview)
 - [PyPI package](https://pypi.org/project/hermes-tweet/)
 - [DeepWiki](https://deepwiki.com/Xquik-dev/hermes-tweet)
 - [Context7](https://context7.com/xquik-dev/hermes-tweet)

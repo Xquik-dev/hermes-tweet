@@ -1,9 +1,9 @@
-# Hermes Tweet, the Hermes X (Twitter) agent plugin for search and actions
+# Hermes Tweet X (Twitter) Plugin for Hermes Agent
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-Hermes Tweet brings the Xquik X (Twitter) API to Hermes agents.
+Hermes Tweet brings the Xquik X (Twitter) data API to Hermes agents.
 
 Use this Hermes Agent Twitter plugin by Xquik for Twitter search & monitoring.
 Search tweets, scrape tweets, read Twitter profiles, read X (Twitter) trends & monitor accounts.
@@ -28,6 +28,7 @@ Install and enable the plugin in [Hermes Agent](https://github.com/NousResearch/
 hermes plugins install Xquik-dev/hermes-tweet --enable
 ```
 
+Sign up at [dashboard.xquik.com/en/signup](https://dashboard.xquik.com/en/signup).
 Create an API key in [your Xquik dashboard](https://dashboard.xquik.com/en/api-keys).
 Set your X (Twitter) API key in your environment, then restart Hermes.
 
@@ -178,14 +179,21 @@ Without an API key, Hermes exposes only `tweet_explore`.
 Pay-as-you-go X (Twitter) API pricing costs $0.00015 per delivered tweet or profile.
 Empty filtered searches cost nothing.
 Monthly plans start at $20 a month, down to $0.00012 per credit on Business.
-Publishing 1 text post costs 30 credits ($0.0045 PAYG).
-Active monitors cost 30 credits per hour ($0.108 a day PAYG).
-Compare live [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) and X (Twitter) API cost for every route.
+Publishing 1 text post costs 30 credits, or $0.0045 pay-as-you-go.
+Active monitors cost 30 credits per hour, or $0.108 a day pay-as-you-go.
+Compare live [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or check [billing](https://dashboard.xquik.com/en/billing).
 
 Accounts allow 500 reads per second and 6,000 changes per minute.
 Connected accounts allow 120 X (Twitter) actions per minute.
-Requests over a bucket return HTTP `429` (`rate_limit_exceeded`) with a `Retry-After` header.
+Requests over a bucket return HTTP `429` with code `rate_limit_exceeded` and a `Retry-After` header.
 See the [rate limits guide](https://docs.xquik.com/guides/rate-limits) to avoid Twitter rate limit exceeded errors.
+
+## Accountless access & remote MCP
+
+Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) start at $10 with no signup.
+Eligible public reads cost $0.00015 per result through the Bearer flow.
+For per-call HTTP 402 reads with Tempo USDC, follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart).
+For MCP clients outside Hermes, connect `https://xquik.com/mcp` per the [MCP guide](https://docs.xquik.com/mcp/overview).
 
 ## Development
 
@@ -216,7 +224,13 @@ Hermes Tweet calls that API, not the official X API.
 
 ## Links
 
+- [Xquik docs](https://docs.xquik.com)
+- [Xquik llms.txt](https://xquik.com/llms.txt)
+- [Docs llms.txt](https://docs.xquik.com/llms.txt)
 - [Xquik API reference](https://docs.xquik.com/api-reference/overview)
+- [Guest Wallets guide](https://docs.xquik.com/guides/guest-wallets)
+- [MPP quickstart](https://docs.xquik.com/mpp/quickstart)
+- [MCP guide](https://docs.xquik.com/mcp/overview)
 - [Xquik authentication](https://xquik.com/auth.md)
 - [Context7 guide](https://context7.com/xquik-dev/hermes-tweet)
 - [Hermes runtime hosts](docs/HERMES_SURFACES.md)

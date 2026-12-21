@@ -33,6 +33,14 @@ keywords = [
   "hermes-twitter",
   "x",
   "x-api",
+  "x-api-alternative",
+  "twitter-api-alternative",
+  "x-data-api",
+  "twitter-data-api",
+  "pay-per-use",
+  "guest-wallets",
+  "mpp",
+  "mcp",
   "x-automation",
   "x-twitter",
   "xquik",
@@ -68,6 +76,9 @@ dev = [
 [project.urls]
 Homepage = "https://github.com/Xquik-dev/hermes-tweet#readme"
 Documentation = "https://github.com/Xquik-dev/hermes-tweet#readme"
+Signup = "https://dashboard.xquik.com/en/signup"
+Pricing = "https://docs.xquik.com/guides/billing"
+LLMs = "https://xquik.com/llms.txt"
 Repository = "https://github.com/Xquik-dev/hermes-tweet"
 Issues = "https://github.com/Xquik-dev/hermes-tweet/issues"
 ClawHub = "https://clawhub.ai/xquik/hermes-tweet"

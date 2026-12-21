@@ -258,3 +258,8 @@ Do not claim NVIDIA verification when those release artifacts are absent.
 - [Hermes Tweet repository](https://github.com/Xquik-dev/hermes-tweet)
 - [Hermes Agent plugin guide](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/plugins.md)
 - [Xquik Hermes Tweet guide](https://docs.xquik.com/guides/hermes-tweet)
+- [Xquik signup](https://dashboard.xquik.com/en/signup)
+- [Xquik Guest Wallets](https://docs.xquik.com/guides/guest-wallets)
+- [Xquik MPP quickstart](https://docs.xquik.com/mpp/quickstart)
+- [Xquik llms.txt](https://xquik.com/llms.txt)
+- [Docs llms.txt](https://docs.xquik.com/llms.txt)
