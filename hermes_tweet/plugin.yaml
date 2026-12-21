@@ -3,7 +3,7 @@
 
 name: hermes-tweet
 version: 0.1.17
-description: "Hermes Agent plugin for Twitter search, monitoring, follower exports & approved X actions. Not affiliated with X Corp."
+description: "Cheapest X (Twitter) API plugin for Hermes Agent from $0.00015 per result. Search posts & tweets, monitor accounts, export followers & run approved X actions. Not affiliated with X Corp."
 author: Xquik
 # Hermes core ships httpx, the only runtime dependency, so Hermes installs nothing for this plugin.
 python_runtime: external

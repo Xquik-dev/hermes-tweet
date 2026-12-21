@@ -46,7 +46,6 @@ PUBLIC_SURFACE_FILES = (
     "docs/GITHUB_METADATA.md",
     "docs/HERMES_SURFACES.md",
     "docs/INTEGRATION_PATTERNS.md",
-    "docs/MERGE_ENABLEMENT.md",
     "docs/OBSERVABILITY.md",
     "docs/PUBLICATION_CHECKLIST.md",
     "docs/SUBMISSION_READINESS.md",

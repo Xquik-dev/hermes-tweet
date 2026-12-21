@@ -1,7 +1,7 @@
 {
   "name": "hermes-tweet",
   "version": "0.1.17",
-  "description": "Hermes Agent plugin for Twitter search, monitoring, follower exports & approved X actions. Not affiliated with X Corp.",
+  "description": "Cheapest X (Twitter) API plugin for Hermes Agent from $0.00015 per result. Search posts & tweets, monitor accounts, export followers & run approved X actions. Not affiliated with X Corp.",
   "author": {
     "name": "Xquik",
     "url": "https://github.com/Xquik-dev"
@@ -24,8 +24,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Hermes Tweet",
-    "shortDescription": "Search and monitor X/Twitter with approved actions.",
-    "longDescription": "Hermes Tweet adds Twitter search, tweet replies, and monitoring to Hermes Agent. It also runs approved X actions and keeps account changes behind explicit approval.",
+    "shortDescription": "Cheapest X (Twitter) API plugin from $0.00015 per result.",
+    "longDescription": "Hermes Tweet brings the cheapest X (Twitter) API from $0.00015 per result to Hermes Agent. Search posts and tweets, read replies, monitor accounts, and run approved X actions.",
     "developerName": "Xquik",
     "category": "Productivity",
     "capabilities": [
