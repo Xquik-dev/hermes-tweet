@@ -2,12 +2,13 @@
 # SPDX-License-Identifier: MIT
 
 cff-version: 1.2.0
-message: If you use Hermes Tweet, the Hermes Agent Twitter plugin, cite it using this metadata.
-title: Hermes Tweet, the Hermes Agent Twitter plugin
+message: If you use Hermes Tweet, the Hermes Agent X (Twitter) plugin, cite it using this metadata.
+title: Hermes Tweet X (Twitter) Plugin for Hermes Agent
 type: software
 abstract: >-
-  Hermes Agent Twitter plugin & skill for Xquik. Search tweets, monitor
-  accounts, export followers & run approved X automation from Hermes Agent.
+  Hermes Agent X (Twitter) plugin, X (Twitter) data API client & skill for
+  Xquik. Search tweets, monitor accounts, export followers & run approved
+  Twitter automation from Hermes Agent.
 authors:
   - name: Xquik
     website: https://xquik.com
@@ -16,9 +17,11 @@ repository-code: https://github.com/Xquik-dev/hermes-tweet
 license: MIT
 keywords:
   - Xquik
+  - X (Twitter) data API
   - Hermes Agent
   - Hermes Twitter
   - Twitter bot
   - Twitter automation
   - Twitter monitor
+  - TwitterAPI.io alternative
   - scrape tweets

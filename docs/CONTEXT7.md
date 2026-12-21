@@ -1,6 +1,6 @@
-# Context7 guide
+# Context7 Guide
 
-Use this page as the compact Context7-facing guide for Hermes Tweet. It focuses
+Use this page as the compact Context7-facing guide for Hermes Tweet, the Xquik X (Twitter) data API plugin for Hermes Agent. It focuses
 on install, auth, safe tool use, and smoke tests for coding agents.
 
 ## Install
@@ -38,6 +38,7 @@ also runs the Hermes runtime locally.
 
 ## Configure
 
+Sign up at [dashboard.xquik.com/en/signup](https://dashboard.xquik.com/en/signup).
 Create an API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys). Set it in the runtime environment.
 
 ```bash
@@ -112,6 +113,14 @@ If you edit `~/.hermes/.env` during an active Hermes CLI session, run
 
 - [GitHub repository](https://github.com/Xquik-dev/hermes-tweet)
 - [Repository guide](https://github.com/Xquik-dev/hermes-tweet#readme)
+- [Xquik docs](https://docs.xquik.com)
+- [Xquik llms.txt](https://xquik.com/llms.txt)
+- [Docs llms.txt](https://docs.xquik.com/llms.txt)
+- [Billing and pricing](https://docs.xquik.com/guides/billing) (PAYG USD 0.00015/credit, USD 10 min for 66,666 credits; Starter USD 20 / 140,000; Pro USD 99 / 770,000; Business USD 199 / 1,670,000; 0 credits on empty/failed/filtered calls; no free plan)
+- [TwitterAPI.io migration](https://docs.xquik.com/alternatives/twitterapi-io) (TwitterAPI.io shut down on 2026-12-19 with `410 service_discontinued`)
+- [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) (USD 10 to USD 250 prepaid reads created with a random UUID v4 `Idempotency-Key` from `uuidgen`)
+- [MPP quickstart](https://docs.xquik.com/mpp/quickstart) (exact 21 fixed-price `x-payment-info` GET routes only; excludes tweet search and timelines)
+- [MCP guide](https://docs.xquik.com/mcp/overview) (remote Streamable HTTP endpoint at `https://xquik.com/mcp`)
 - [PyPI package](https://pypi.org/project/hermes-tweet/)
 - [DeepWiki](https://deepwiki.com/Xquik-dev/hermes-tweet)
 - [Context7](https://context7.com/xquik-dev/hermes-tweet)
