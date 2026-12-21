@@ -15,3 +15,8 @@ Thanks for improving Hermes Tweet.
 - Include tests for code changes.
 - Update README, bundled skills, or discoverability docs when behavior changes.
 - Do not weaken lint, type, coverage, security, dependency, or package checks.
+
+## Releases
+
+Select the version tag for `workflow_dispatch`. The protected `pypi` environment
+requires approval before publishing. See the [publication checklist](../docs/PUBLICATION_CHECKLIST.md).

@@ -710,8 +710,22 @@ def test_public_repo_ignore_rules_cover_local_artifacts() -> None:
     assert missing_patterns == []
 
 
-def test_repository_has_no_github_actions_workflows() -> None:
-    assert not (ROOT / ".github" / "workflows").exists()
+def test_only_the_release_workflow_can_run() -> None:
+    workflows = ROOT / ".github" / "workflows"
+    release = workflows / "release.yml"
+    assert list(workflows.iterdir()) == [release]
+    workflow = load_mapping(release)
+    events = require_mapping(workflow["on"])
+    assert set(events) == {"push", "workflow_dispatch"}
+    assert events["push"] == {"tags": ["v*"]}
+    assert lookup(events, "workflow_dispatch", "inputs", "dry_run", "default") is True
+    assert workflow["permissions"] == {"contents": "read"}
+    jobs = require_mapping(workflow["jobs"])
+    assert set(jobs) == {"build", "publish"}
+    assert "permissions" not in require_mapping(jobs["build"])
+    assert lookup(jobs, "publish", "needs") == "build"
+    assert lookup(jobs, "publish", "environment") == "pypi"
+    assert lookup(jobs, "publish", "permissions", "id-token") == "write"
 
 
 def test_fuzz_harness_builds_from_pinned_dependencies() -> None:

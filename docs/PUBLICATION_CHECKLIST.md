@@ -13,14 +13,14 @@ Releases to match protected source. Verify live versions before every release.
 
 ## Before PyPI publication
 
-- [x] Store the PyPI token where `bin/release-local` reads it.
+- [ ] Verify the PyPI trusted publisher for the `pypi` environment.
 - [x] Protect release tags from updates and deletion.
 - [x] Regenerate `hermes_tweet/catalog_data.json` from current Xquik OpenAPI.
 - [x] Run `bin/check-local`.
 - [x] Build from a clean working tree and run `twine check dist/*`.
 - [x] Verify the wheel contains `plugin.yaml`, `catalog_data.json`, and the
   bundled Hermes skill.
-- [x] Publish with `bin/release-local`.
+- [ ] Approve the tagged release in the `pypi` environment.
 - [x] Verify PyPI metadata, README rendering, simple index visibility, and a
   fresh install.
 
@@ -42,8 +42,18 @@ Releases to match protected source. Verify live versions before every release.
 
 ## Release gate
 
-Merge each version change through protected `master`. Then run
-`bin/release-local` on a clean `master`.
+Merge each version change through protected `master`. Set up the PyPI trusted
+publisher for `Xquik-dev/hermes-tweet`, `release.yml` and the protected `pypi`
+environment. Push a `v<version>` tag that matches `pyproject.toml`. The workflow
+tests and builds the plugin. PyPI publication waits for approval in `pypi`.
+
+For `workflow_dispatch`, select the version tag. Keep `dry_run` on to inspect
+the distributions. Clear it to request approval for publishing.
+
+### Local release
+
+Use `bin/release-local` on a clean `master` only when the workflow will not
+publish that version.
 
 It runs `bin/check-local`, checks every public link, builds, and uploads to
 PyPI. It compares the PyPI files with the local build. Only then it pushes the
@@ -57,12 +67,8 @@ release machine.
 `bin/release-local --dry-run` previews a release. It uploads, tags, and
 releases nothing.
 
-PyPI has no trusted publisher for `hermes-tweet`. A maintainer's PyPI token is
-the only way it publishes. `bin/release-local` pipes that token from the
-Keychain item that `PYPI_KEYCHAIN_SERVICE` names into
-`scripts/limit_pypi_token.py`, which adds caveats that limit it to this project
-and 5 minutes. Only the limited token reaches the upload, and a wider or longer
-one stops it.
+The local command limits its PyPI token to this project and five minutes.
+The workflow uses OIDC and needs no PyPI token.
 
 Never create or publish the GitHub release manually.
 
