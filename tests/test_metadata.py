@@ -724,6 +724,7 @@ def test_only_the_release_workflow_can_run() -> None:
     assert set(jobs) == {"build", "publish"}
     assert "permissions" not in require_mapping(jobs["build"])
     assert lookup(jobs, "publish", "needs") == "build"
+    assert lookup(jobs, "publish", "environment") == "pypi"
     assert lookup(jobs, "publish", "permissions", "id-token") == "write"
 
 
