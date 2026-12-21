@@ -18,6 +18,7 @@ PUBLIC_SURFACE_FILES = (
     ".github/PULL_REQUEST_TEMPLATE.md",
     ".github/SECURITY.md",
     ".github/dependabot.yml",
+    ".github/workflows/release.yml",
     "bin/check-local",
     "bin/release-local",
     "scripts/codeql-security",
