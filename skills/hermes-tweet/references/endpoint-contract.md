@@ -30,7 +30,7 @@ Approval for one operation does not authorize retries, related operations, or
 future scheduled runs. Stop after policy, authentication, validation, or
 account-state failures.
 
-## Hermes Agent interfaces
+## Runtime interfaces
 
 Hermes Tweet uses 1 plugin entry point across Desktop, TUI, CLI, dashboard, and
 gateway. Install and configure the plugin on the Hermes runtime host where tools

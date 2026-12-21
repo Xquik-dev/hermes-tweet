@@ -1,4 +1,4 @@
-# Hermes Tweet installed
+# `hermes-tweet` installed
 
 Hermes Tweet installs as the `hermes-tweet` toolset. If you skipped `--enable`, run these commands.
 

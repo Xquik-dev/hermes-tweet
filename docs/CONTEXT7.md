@@ -38,7 +38,7 @@ also runs the Hermes runtime locally.
 
 ## Configure
 
-Create an API key in the Xquik dashboard. Set it in the runtime environment.
+Create an API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys). Set it in the runtime environment.
 
 ```bash
 export XQUIK_API_KEY="xq_..."
@@ -69,7 +69,7 @@ media reads, monitors, webhooks, draws, or extraction jobs.
 Copied endpoint URLs are accepted only when they resolve to catalog-listed
 paths.
 
-## Hermes Agent patterns
+## Runtime workflow patterns
 
 - Treat Hermes Tweet as the X context layer for Hermes Agent research,
   monitoring, support, launch, and content workflows.
