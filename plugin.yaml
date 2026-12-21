@@ -10,7 +10,7 @@ python_runtime: external
 requires_env:
   - name: XQUIK_API_KEY
     description: "Xquik API key. Create one in the Xquik dashboard."
-    url: "https://dashboard.xquik.com"
+    url: "https://dashboard.xquik.com/en/api-keys"
     secret: true
 optional_env:
   - XQUIK_BASE_URL
