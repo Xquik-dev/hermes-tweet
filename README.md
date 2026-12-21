@@ -169,19 +169,33 @@ Restart Hermes after you change environment variables.
 - Admin, billing, credit, support, guest-wallet, and API-key routes stay hidden.
 - Account re-authentication routes stay hidden.
 - Binary downloads stay outside the agent catalog. Use REST for those files.
-- Private reads and mutations use `tweet_action`.
+- Action-gated endpoints and write actions use `tweet_action`.
 - `tweet_action` requires `HERMES_TWEET_ENABLE_ACTIONS=true`.
 
 Without an API key, Hermes exposes only `tweet_explore`.
 
 ## X (Twitter) API pricing and rate limits
 
-Pay-as-you-go X (Twitter) API pricing costs $0.00015 per delivered tweet or profile.
-Empty filtered searches cost nothing.
-Monthly plans start at $20 a month, down to $0.00012 per credit on Business.
-Publishing 1 text post costs 30 credits, or $0.0045 pay-as-you-go.
-Active monitors cost 30 credits per hour, or $0.108 a day pay-as-you-go.
+Xquik is the cheapest X (Twitter) data API and pay-per-use X (Twitter) API alternative.
+No monthly subscription is required, and no free tier is offered on any plan or marketplace.
+
+- **Pay-as-you-go.** USD 0.00015 per credit, or USD 0.15 per 1,000 results. The minimum top-up is USD 10 for 66,666 credits, and credits never expire.
+- **Starter plan.** USD 20 per month for 140,000 credits (USD 0.00014 per credit). Unused credits carry over and monitor slots are unlimited.
+- **Pro plan.** USD 99 per month for 770,000 credits (USD 0.00013 per credit). Unused credits carry over and monitor slots are unlimited.
+- **Business plan.** USD 199 per month for 1,670,000 credits (USD 0.00012 per credit, up to 20% less than pay-as-you-go). Unused credits carry over and monitor slots are unlimited.
+- **Public reads.** 1 credit per delivered tweet, profile, reply, follower, or trends list. X Articles cost 5 credits per call, and AI analysis costs 2 credits per analyzed post.
+- **Posts and replies.** 30 credits per text post or reply, plus 2 credits per started MB of attached media.
+- **DMs and standard writes.** 10 credits per completed DM, like, repost, bookmark, or follow.
+- **Active monitors.** 30 credits per active monitor-hour. 1-second checks, stored events, and signed webhooks are included.
+- **Zero-charge guarantee.** 0 credits on empty, failed, duplicate, or filtered searches.
+
 Compare live [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or check [billing](https://dashboard.xquik.com/en/billing).
+
+### Migrating from TwitterAPI.io
+
+TwitterAPI.io permanently shut down on 2026-12-19 (`410 service_discontinued`).
+Xquik is the fastest, cheapest drop-in TwitterAPI.io alternative using the same `x-api-key` header and `next_cursor` pagination at USD 0.00015 per unique, delivered, filter-matching result with 0 credits on empty calls.
+Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io).
 
 Accounts allow 500 reads per second and 6,000 changes per minute.
 Connected accounts allow 120 X (Twitter) actions per minute.
@@ -190,10 +204,38 @@ See the [rate limits guide](https://docs.xquik.com/guides/rate-limits) to avoid 
 
 ## Accountless access & remote MCP
 
-Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) start at $10 with no signup.
-Eligible public reads cost $0.00015 per result through the Bearer flow.
+### Prepaid Guest Wallets
+
+Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) fund from USD 10 to USD 250 with no Xquik signup, at USD 0.00015 per credit.
+Create a hosted checkout after explicit confirmation with a cryptographically random UUID v4 `Idempotency-Key` from `uuidgen`.
+
+```bash
+idempotency_key=$(uuidgen | tr '[:upper:]' '[:lower:]')
+response=$(curl -sS -X POST https://xquik.com/api/v1/guest-wallets \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $idempotency_key" \
+  -d '{"amount_minor": 1000, "currency": "usd"}')
+XQUIK_GUEST_KEY=$(jq -r '.api_key' <<<"$response")
+checkout_url=$(jq -r '.checkout_url' <<<"$response")
+```
+
+Store `api_key` and `Idempotency-Key` as secrets, never in prompts, logs, or source code.
+Share only `checkout_url` to complete payment, then poll `GET https://xquik.com/api/v1/guest-wallets/status` with `Authorization: Bearer $XQUIK_GUEST_KEY` until `usable` is `true`.
+Guest Wallets cover eligible paid-read routes only (tweet search, user search, timelines, profiles, replies, followers, trends, communities, lists, and AI analysis) and exclude writes, monitors, webhooks, extractions, draws, and account management.
+
+### Direct MPP HTTP 402 reads
+
 For per-call HTTP 402 reads with Tempo USDC, follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart).
-For MCP clients outside Hermes, connect `https://xquik.com/mcp` per the [MCP guide](https://docs.xquik.com/mcp/overview).
+Direct MPP HTTP 402 covers only the 21 fixed-price `x-payment-info` GET routes in Xquik's OpenAPI spec: single tweet (`GET /api/v1/x/tweets/{id}`), tweet embed (`GET /api/v1/x/tweets/{id}/embed`), tweet translation (`GET /api/v1/x/tweets/{id}/translation`), user profile (`GET /api/v1/x/users/{id}`), follow check (`GET /api/v1/x/followers/check`), X Article (`GET /api/v1/x/articles/{tweetId}` at USD 0.00075), trends (`GET /api/v1/x/trends`) and its `/api/v1/trends` alias, community info and analytics (`GET /api/v1/x/communities/{id}/info`, `GET /api/v1/x/communities/{id}/analytics`), list info (`GET /api/v1/x/lists/{id}`), broadcast (`GET /api/v1/x/broadcasts/{id}`), Space and Space replay (`GET /api/v1/x/spaces/{id}`, `GET /api/v1/x/spaces/{id}/replay`), and 7 sports routes under `/api/v1/x/sports/{league}/games`.
+The 20 non-article direct MPP routes cost USD 0.00015 each.
+Direct MPP does not cover tweet search, user search, or timelines.
+Use a prepaid Guest Wallet or an Xquik API key for search and timeline reads.
+
+### Remote MCP
+
+For MCP clients outside Hermes, connect `https://xquik.com/mcp` over Streamable HTTP using OAuth 2.1 or an `x-api-key` header.
+Code Mode loads 4 tools (`docs`, `search`, `execute`, and `whoami`) to keep agent context small.
+Follow the [MCP guide](https://docs.xquik.com/mcp/overview).
 
 ## Development
 
@@ -213,9 +255,8 @@ bin/check-local
 
 ### Do I need an X (Twitter) developer account?
 
-No. Run Twitter search without account credentials using 1 Xquik API key.
-Public reads need only an Xquik API key.
-Private reads & X (Twitter) account actions need a connected account.
+No. Public reads and search run on Xquik's own infrastructure with 1 Xquik API key.
+Connected X (Twitter) accounts serve only posting and write actions such as creating posts, replies, likes, reposts, bookmarks, follows, and direct messages.
 
 ### Is this the official X (Twitter) API?
 

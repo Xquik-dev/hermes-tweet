@@ -78,9 +78,11 @@ monitoring, and support triage. It also covers tweet search, creator research,
 giveaway audits, community audits, and controlled publishing.
 
 Use `tweet_explore` first when a user asks for a capability or Xquik API route.
-Use `tweet_read` only after a read-only endpoint is known. Use `tweet_action`
-only when a user requests an action-gated operation. That covers writes, private
-reads, monitors, webhooks, extractions, draws, and media actions.
+Use `tweet_read` only after a read-only endpoint is known. Public reads and
+search run on Xquik's own infrastructure with an Xquik API key. Connected X
+accounts serve only posting and write actions. Use `tweet_action` only when a
+user requests an action-gated operation such as writes, monitors, webhooks,
+extractions, draws, or media actions.
 
 ## Prerequisites
 
@@ -259,7 +261,10 @@ Do not claim NVIDIA verification when those release artifacts are absent.
 - [Hermes Agent plugin guide](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/plugins.md)
 - [Xquik Hermes Tweet guide](https://docs.xquik.com/guides/hermes-tweet)
 - [Xquik signup](https://dashboard.xquik.com/en/signup)
+- [Xquik billing](https://docs.xquik.com/guides/billing)
+- [TwitterAPI.io migration](https://docs.xquik.com/alternatives/twitterapi-io)
 - [Xquik Guest Wallets](https://docs.xquik.com/guides/guest-wallets)
 - [Xquik MPP quickstart](https://docs.xquik.com/mpp/quickstart)
+- [Xquik remote MCP](https://docs.xquik.com/mcp/overview)
 - [Xquik llms.txt](https://xquik.com/llms.txt)
 - [Docs llms.txt](https://docs.xquik.com/llms.txt)
