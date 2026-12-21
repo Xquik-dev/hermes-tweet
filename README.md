@@ -1,10 +1,12 @@
-# Hermes Tweet, the Hermes X (Twitter) Agent Plugin for Search & Actions
+# Hermes Tweet, the Hermes X (Twitter) agent plugin for search and actions
 
-[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)\
+[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
+
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-Hermes Tweet brings the Xquik API to Hermes agents.
+Hermes Tweet brings the Xquik X (Twitter) API to Hermes agents.
 
-Use this Hermes Twitter plugin by Xquik to search tweets & monitor accounts.
+Use this Hermes Agent Twitter plugin by Xquik for Twitter search & monitoring.
+Search tweets, scrape tweets, read Twitter profiles, read X (Twitter) trends & monitor accounts.
 Explore 182 OpenAPI-generated endpoints, including 96 prepaid reads and 21 direct MPP routes.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
@@ -26,8 +28,8 @@ Install and enable the plugin in [Hermes Agent](https://github.com/NousResearch/
 hermes plugins install Xquik-dev/hermes-tweet --enable
 ```
 
-Create an API key in Xquik.
-Set it in your environment, then restart Hermes.
+Create an API key in [your Xquik dashboard](https://dashboard.xquik.com/en/api-keys).
+Set your X (Twitter) API key in your environment, then restart Hermes.
 
 ```bash
 export XQUIK_API_KEY="xq_..."
@@ -35,7 +37,7 @@ export XQUIK_API_KEY="xq_..."
 
 ## Common X (Twitter) API tasks
 
-Ask Hermes in plain words.
+Ask Hermes for advanced Twitter search, Twitter search by date, or tweet search.
 It calls `tweet_explore`, then the tool the catalog names.
 
 ```text
@@ -44,14 +46,15 @@ Search tweets about "AI agents" from the last day.
 
 | Task | Catalog query | Tool |
 | --- | --- | --- |
-| Search X (Twitter) posts | `search tweets by query` | `tweet_read` |
-| Read profile timelines | `list recent tweets posted by a user` | `tweet_read` |
-| Export followers | `run extraction` | `tweet_action` |
+| Search X (Twitter) posts & public tweets | `search tweets by query` | `tweet_read` |
+| Run tweet lookup & read Twitter replies | `get tweet` | `tweet_read` |
+| Read profile timelines from any Twitter timeline | `list recent tweets posted by a user` | `tweet_read` |
+| Export Twitter followers & follower list | `run extraction` | `tweet_action` |
 | Export following accounts | `run extraction` | `tweet_action` |
 | Monitor an account | `create monitor` | `tweet_action` |
-| Post or reply | `create tweet` | `tweet_action` |
+| Post a tweet or reply | `create tweet` | `tweet_action` |
 
-Set `include_actions` for extraction, monitoring, and writing searches.
+Set `include_actions` for extraction, Twitter monitoring, and writing searches.
 `tweet_action` always follows the approval rules below.
 
 Next, read the [Hermes Tweet guide](https://docs.xquik.com/guides/hermes-tweet) or the [integration patterns](docs/INTEGRATION_PATTERNS.md).
@@ -76,7 +79,8 @@ Checked on 2026-12-07. See each number with its date & source on [xquik.com/en/b
 
 ## Monitor an X (Twitter) account from Hermes
 
-Turn on actions, restart Hermes, then ask for a monitor.
+Turn on actions, then restart Hermes.
+Ask for a Twitter monitor, monitor Twitter accounts, or run a Twitter follower tracker.
 Hermes calls `tweet_explore` for `create monitor`, then `tweet_action` after your approval.
 
 ```bash
@@ -89,9 +93,9 @@ Monitor @NASA for new posts and show me each one.
 
 ## Run a Twitter bot & X (Twitter) automation with approval
 
-Posts, replies and follower exports run through `tweet_action`.
-The bundled skill asks for your approval before each action.
-Actions stay off until you enable them.
+Twitter bots, posts, replies and follower exports run through `tweet_action`.
+Use Twitter automation tools safely since the bundled skill asks approval before each action.
+Actions stay off until you enable them, including every post on X.
 
 ```text
 Post "Launch day" from my connected X account.
@@ -112,13 +116,16 @@ The plugin bundles a Hermes Skill and 2 slash commands.
 Use `tweet_explore` first.
 Then pass a listed `/api/v1/...` path to the matching tool.
 Copied Xquik URLs work when their paths match the catalog.
+Pass Twitter search operators through `query` parameters to filter search results.
 
 ## Slash commands
 
 | Command | Purpose |
 | --- | --- |
 | `/xstatus` | Show Xquik account and usage status. |
-| `/xtrends` | Show current X (Twitter) trends. |
+| `/xtrends` | Show current X (Twitter) trends & Twitter topic trends. |
+
+Run `/xtrends` in chat to see what is trending on Twitter now.
 
 ## Other install paths
 
@@ -151,6 +158,7 @@ export XQUIK_BASE_URL="https://xquik.com"
 export HERMES_TWEET_ENABLE_ACTIONS="false"
 ```
 
+Keys starting with `xq_` send `x-api-key`, and other tokens send `Authorization: Bearer`.
 Restart Hermes after you change environment variables.
 
 ## Safety
@@ -164,6 +172,20 @@ Restart Hermes after you change environment variables.
 - `tweet_action` requires `HERMES_TWEET_ENABLE_ACTIONS=true`.
 
 Without an API key, Hermes exposes only `tweet_explore`.
+
+## X (Twitter) API pricing and rate limits
+
+Pay-as-you-go X (Twitter) API pricing costs $0.00015 per delivered tweet or profile.
+Empty filtered searches cost nothing.
+Monthly plans start at $20 a month, down to $0.00012 per credit on Business.
+Publishing 1 text post costs 30 credits ($0.0045 PAYG).
+Active monitors cost 30 credits per hour ($0.108 a day PAYG).
+Compare live [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) and X (Twitter) API cost for every route.
+
+Accounts allow 500 reads per second and 6,000 changes per minute.
+Connected accounts allow 120 X (Twitter) actions per minute.
+Requests over a bucket return HTTP `429` (`rate_limit_exceeded`) with a `Retry-After` header.
+See the [rate limits guide](https://docs.xquik.com/guides/rate-limits) to avoid Twitter rate limit exceeded errors.
 
 ## Development
 
@@ -183,12 +205,13 @@ bin/check-local
 
 ### Do I need an X (Twitter) developer account?
 
-No. Public reads need only an Xquik API key.
+No. Run Twitter search without account credentials using 1 Xquik API key.
+Public reads need only an Xquik API key.
 Private reads & X (Twitter) account actions need a connected account.
 
-### Is Hermes Tweet the official X API?
+### Is this the official X (Twitter) API?
 
-No. Xquik runs its own REST API.
+No. Xquik runs an independent [X (Twitter) API alternative](https://docs.xquik.com/alternatives/x-api) with its own REST API.
 Hermes Tweet calls that API, not the official X API.
 
 ## Links
@@ -203,11 +226,14 @@ Hermes Tweet calls that API, not the official X API.
 
 ## More Xquik tools
 
-- [X (Twitter) scraper API & X (Twitter) MCP server](https://github.com/Xquik-dev/x-twitter-scraper) with REST, MCP & Skill setup.
+- [X (Twitter) scraper API & X (Twitter) MCP server](https://github.com/Xquik-dev/x-twitter-scraper) with REST, MCP & Skill.
 - X (Twitter) API SDKs for [TypeScript](https://github.com/Xquik-dev/x-twitter-scraper-typescript), [Python](https://github.com/Xquik-dev/x-twitter-scraper-python), [Go](https://github.com/Xquik-dev/x-twitter-scraper-go) & [Ruby](https://github.com/Xquik-dev/x-twitter-scraper-ruby).
 - X (Twitter) API SDKs for [Java](https://github.com/Xquik-dev/x-twitter-scraper-java), [Kotlin](https://github.com/Xquik-dev/x-twitter-scraper-kotlin), [C#](https://github.com/Xquik-dev/x-twitter-scraper-csharp) & [PHP](https://github.com/Xquik-dev/x-twitter-scraper-php).
-- [Twitter CLI & X CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli) for terminal workflows.
-- [Twitter advanced search operators](https://github.com/Xquik-dev/x-twitter-advanced-search) with tested examples.
+- [X (Twitter) CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli).
+- [X (Twitter) advanced search operators](https://github.com/Xquik-dev/x-twitter-advanced-search) & the [X (Twitter) API alternative skill](https://github.com/Xquik-dev/x-api).
+- X (Twitter) agent plugin for [OpenClaw](https://github.com/Xquik-dev/tweetclaw) and the [X (Twitter) API documentation source](https://github.com/Xquik-dev/xquik-docs).
+- X (Twitter) integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Prefect](https://github.com/Xquik-dev/prefect-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack), [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik), [Terraform](https://github.com/Xquik-dev/terraform-provider-x-twitter-scraper), [Convex](https://github.com/Xquik-dev/xquik-convex), [Supabase](https://github.com/Xquik-dev/xquik-supabase) & [Strapi](https://github.com/Xquik-dev/strapi-plugin-xquik).
+- X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/xquik-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode) & [Raycast](https://github.com/Xquik-dev/xquik-raycast).
 - [Xquik X API & Twitter scraper](https://xquik.com) and the [X (Twitter) API documentation](https://docs.xquik.com/api-reference/overview).
 
 ## License
