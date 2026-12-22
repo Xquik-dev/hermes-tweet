@@ -40,8 +40,8 @@ export XQUIK_API_KEY="xq_..."
 
 ## Common X (Twitter) API tasks
 
-Ask Hermes for Twitter advanced search, Twitter search by date, or tweet search.
-It calls `tweet_explore`, then the tool the catalog names.
+Ask Hermes for advanced Twitter search, Twitter search by date, or tweet search.
+It calls `tweet_explore`, then the tool the catalog names for Twitter advanced search and timeline lookups.
 
 ```text
 Search tweets about "AI agents" from the last day.
@@ -49,11 +49,11 @@ Search tweets about "AI agents" from the last day.
 
 | Task | Catalog query | Tool |
 | --- | --- | --- |
-| Search X (Twitter) posts and public tweets | `search tweets by query` | `tweet_read` |
+| Search X (Twitter) posts and public tweets | `search tweets with` | `tweet_read` |
 | Run tweet lookup and read Twitter replies | `get tweet` | `tweet_read` |
 | Read profile timelines from any Twitter timeline | `list recent tweets posted by a user` | `tweet_read` |
-| Export Twitter followers and follower list | `run extraction` | `tweet_action` |
-| Export following accounts | `run extraction` | `tweet_action` |
+| Export Twitter followers and follower list | `create extraction` | `tweet_action` |
+| Export following accounts | `create extraction` | `tweet_action` |
 | Monitor an account | `create monitor` | `tweet_action` |
 | Post a tweet or reply | `create tweet` | `tweet_action` |
 
@@ -213,12 +213,14 @@ Replace retired TwitterAPI.io tool scripts in Hermes Agent with catalog-backed `
 
 | Discontinued TwitterAPI.io route | Catalog query | Hermes tool | Xquik route |
 | --- | --- | --- | --- |
-| `GET /twitter/tweet/advanced_search` | `search tweets by query` | `tweet_read` | `GET /api/v1/x/tweets/search` |
-| `GET /twitter/tweet/replies` | `get tweet replies` | `tweet_read` | `GET /api/v1/x/tweets/{id}/replies` |
+| `GET /twitter/tweet/advanced_search` | `search tweets with` | `tweet_read` | `GET /api/v1/x/tweets/search` |
+| `GET /twitter/tweet/replies` | `list replies to a tweet` | `tweet_read` | `GET /api/v1/x/tweets/{id}/replies` |
 | `GET /twitter/user/info` | `get user profile` | `tweet_read` | `GET /api/v1/x/users/{id}` |
 | `GET /twitter/user/last_tweets` | `list recent tweets posted by a user` | `tweet_read` | `GET /api/v1/x/users/{id}/tweets` |
-| `GET /twitter/user/followers` | `get followers` | `tweet_read` | `GET /api/v1/x/users/{id}/followers` |
+| `GET /twitter/user/followers` | `list followers of a user` | `tweet_read` | `GET /api/v1/x/users/{id}/followers` |
 | `POST /twitter/create_tweet_v2` | `create tweet` | `tweet_action` | `POST /api/v1/x/tweets` |
+
+Pass `include_actions` set to `true` when querying `tweet_explore` for `tweet_action` routes such as `create tweet`.
 
 Public reads run on Xquik's own infrastructure with no X account, cookies, or caller-managed proxies.
 Connected X accounts serve only posting and write actions after explicit user approval.
