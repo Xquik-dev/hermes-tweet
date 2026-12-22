@@ -13,8 +13,9 @@ Before reusing it for public submissions, validate the target with
 
 ## Description
 
-Hermes Twitter plugin for Hermes Agent, a Twitter bot for monitors, automation &
-search. Not affiliated with X Corp.
+Hermes Twitter plugin & Twitter bot for Hermes Agent. Cheapest X (Twitter) API
+from $0.00015 per result for Twitter search on posts & tweets, monitors,
+follower exports & automation. Not affiliated with X Corp.
 
 ## Topics
 

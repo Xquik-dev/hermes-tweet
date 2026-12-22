@@ -211,7 +211,7 @@ Create a hosted checkout after explicit confirmation with a cryptographically ra
 
 ```bash
 idempotency_key=$(uuidgen | tr '[:upper:]' '[:lower:]')
-response=$(curl -sS -X POST https://xquik.com/api/v1/guest-wallets \
+response=$(curl -fsS -X POST https://xquik.com/api/v1/guest-wallets \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $idempotency_key" \
   -d '{"amount_minor": 1000, "currency": "usd"}')
@@ -236,6 +236,19 @@ Use a prepaid Guest Wallet or an Xquik API key for search and timeline reads.
 For MCP clients outside Hermes, connect `https://xquik.com/mcp` over Streamable HTTP using OAuth 2.1 or an `x-api-key` header.
 Code Mode loads 4 tools (`docs`, `search`, `execute`, and `whoami`) to keep agent context small.
 Follow the [MCP guide](https://docs.xquik.com/mcp/overview).
+
+## Create a support ticket
+
+AI agents can open an Xquik Support ticket through REST (`POST https://xquik.com/api/v1/support/tickets`) or remote MCP (`https://xquik.com/mcp`) with a full-access Xquik API key.
+Support routes stay outside the Hermes Tweet plugin catalog, so send REST requests directly or call MCP after user approval.
+
+1. Send `POST https://xquik.com/api/v1/support/tickets` with JSON fields `subject` (1 to 500 characters) and `body` (1 to 10,000 characters), plus a random UUID v4 `Idempotency-Key` header.
+2. Save the ticket's `publicId` as `{id}` (`public_id` in MCP).
+3. Check status and replies with `GET https://xquik.com/api/v1/support/tickets/{id}`.
+4. Add details with `POST https://xquik.com/api/v1/support/tickets/{id}/messages` and a JSON `body` field.
+
+Include the goal, expected result, steps to reproduce, endpoint or tool name, sanitized inputs, HTTP status, error code, and `x-request-id` response header when available.
+Remove API keys, credentials, cookies, and private data before sending.
 
 ## Development
 

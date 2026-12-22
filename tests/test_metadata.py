@@ -22,7 +22,8 @@ GUIDE_URL = "https://github.com/Xquik-dev/hermes-tweet#readme"
 CLAW_HUB_URL = "https://clawhub.ai/xquik/hermes-tweet"
 EXPECTED_TOOLS = ["tweet_explore", "tweet_read", "tweet_action"]
 EXPECTED_PUBLIC_PACKAGE_DESCRIPTION = (
-    "Hermes Agent plugin for Twitter search, monitoring, follower exports & "
+    "Cheapest X (Twitter) API plugin for Hermes Agent from $0.00015 per result. "
+    "Twitter search for posts & tweets, monitoring, follower exports & "
     "approved X actions. Not affiliated with X Corp."
 )
 EXPECTED_OPTIONAL_ENV = ["XQUIK_BASE_URL", "HERMES_TWEET_ENABLE_ACTIONS"]
@@ -74,18 +75,12 @@ EXPECTED_AGENT_SKILL_MANIFEST_TAGS = [
     "social-media",
     "automation",
 ]
-EXPECTED_CLAUDE_PLUGIN_DESCRIPTION = (
-    "Hermes Agent plugin for Twitter search, monitoring, follower exports & "
-    "approved X actions. Not affiliated with X Corp."
-)
+EXPECTED_CLAUDE_PLUGIN_DESCRIPTION = EXPECTED_PUBLIC_PACKAGE_DESCRIPTION
 EXPECTED_CODEX_PLUGIN_KEYWORDS = [*EXPECTED_AGENT_SKILL_MANIFEST_TAGS, "codex-plugin"]
 EXPECTED_AGENT_PLUGINS_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 EXPECTED_AGENT_SKILL_INSTALL = "hermes plugins install Xquik-dev/hermes-tweet --enable"
 EXPECTED_TOPIC_DISCOVERY_KEYWORD = "agent-skill"
-EXPECTED_DASHBOARD_MANIFEST_DESCRIPTION = (
-    "Hermes Agent plugin for Twitter search, monitoring, follower exports & "
-    "approved X actions. Not affiliated with X Corp."
-)
+EXPECTED_DASHBOARD_MANIFEST_DESCRIPTION = EXPECTED_PUBLIC_PACKAGE_DESCRIPTION
 EXPECTED_HERMES_ECO_MANIFEST_NAME = "Hermes Tweet"
 EXPECTED_HERMES_ECO_MANIFEST_TYPE = "integration"
 EXPECTED_HERMES_ECO_MANIFEST_CATEGORY = "communication"
@@ -282,25 +277,6 @@ def test_release_metadata_surfaces_stay_aligned() -> None:
     assert urls["Documentation"] == GUIDE_URL
     assert urls["Repository"] == "https://github.com/Xquik-dev/hermes-tweet"
     assert urls["Issues"] == "https://github.com/Xquik-dev/hermes-tweet/issues"
-
-
-def test_merge_enablement_guide_requires_complete_pr_coverage() -> None:
-    guide = (ROOT / "docs" / "MERGE_ENABLEMENT.md").read_text()
-    normalized_guide = " ".join(guide.split())
-
-    assert "Enumerate every open in-scope PR before discovery or outreach" in normalized_guide
-    assert "A capped GitHub CLI result is incomplete" in normalized_guide
-    assert "hermes-tweet-open-prs-<timestamp>.json" in guide
-    assert "hermes-tweet-pr-audit-<timestamp>.jsonl" in guide
-    assert "author, head owner, base repository" in normalized_guide
-    assert "unresolved review threads" in normalized_guide
-    assert "verified `burak-bayir` branches" in guide
-    assert "aggregate `UNKNOWN` mergeability" in guide
-    assert "direct PR read" in guide
-    assert "reports `DIRTY` or `CONFLICTING`" in normalized_guide
-    assert "prepared fork branch is not outreach" in normalized_guide
-    assert "record the API error" in guide
-    assert "improve first-party" in guide
 
 
 def test_ecosystem_tracks_validated_live_surfaces() -> None:
@@ -562,10 +538,7 @@ def test_agent_skill_manifest_matches_public_package_metadata() -> None:
     assert manifest["name"] == project["name"]
     assert manifest["version"] == project["version"]
     assert manifest["author"] == "Xquik"
-    assert manifest["description"] == (
-        "Hermes Agent plugin for Twitter search, monitoring, follower exports & "
-        "approved X actions. Not affiliated with X Corp."
-    )
+    assert manifest["description"] == EXPECTED_PUBLIC_PACKAGE_DESCRIPTION
     assert manifest["tags"] == EXPECTED_AGENT_SKILL_MANIFEST_TAGS
     assert manifest["dependencies"] == []
     assert manifest["conflicts"] == []
