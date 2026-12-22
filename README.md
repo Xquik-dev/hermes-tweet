@@ -1,4 +1,4 @@
-# Hermes Tweet X (Twitter) plugin for Hermes Agent
+# Hermes X (Twitter) plugin for Hermes agent
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
@@ -193,7 +193,7 @@ No monthly subscription is required, and no free tier is offered on any plan or 
 Pay-as-you-go credits never expire, unused monthly plan credits carry over, and monitor slots are unlimited.
 
 - **Public reads.** 1 credit per delivered tweet, profile, reply, follower, or trends list. X Articles cost 5 credits per call, and AI analysis costs 2 credits per analyzed post.
-- **Posts and replies.** 30 credits per text post or reply, plus 2 credits per started MB of attached media.
+- **Tweets and replies.** 30 credits per text post or reply, plus 2 credits per started MB of attached media.
 - **DMs and standard writes.** 10 credits per completed DM, like, repost, bookmark, media upload, or follow.
 - **Active monitors.** 30 credits per active monitor-hour. 1-second checks, stored events, and signed webhooks are included.
 - **Zero-charge guarantee.** 0 credits on empty, failed, bad-input, duplicate, or filtered searches.
@@ -228,7 +228,7 @@ Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/t
 
 ## Accountless access and remote MCP
 
-### Prepaid Guest Wallets
+### Prepaid guest wallets
 
 Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) fund from USD 10 to USD 250 with no Xquik signup, at USD 0.00015 per credit.
 Create a hosted checkout after explicit confirmation with a cryptographically random UUID v4 `Idempotency-Key` from `uuidgen`.
