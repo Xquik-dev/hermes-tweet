@@ -23,27 +23,38 @@ keywords = [
   "automation",
   "hermes-agent",
   "hermes-plugin",
+  "hermes-twitter",
+  "scrape-tweets",
+  "search-tweets",
   "social-media",
   "tweet",
+  "tweet-search",
   "twitter",
   "twitter-api",
+  "twitter-api-alternative",
+  "twitter-api-pricing",
   "twitter-automation",
   "twitter-bot",
+  "twitter-data-api",
+  "twitter-mcp",
   "twitter-monitor",
-  "hermes-twitter",
+  "twitter-scraper",
+  "twitter-search",
+  "twitter-trends",
+  "twitterapi-io",
+  "twitterapi-io-alternative",
   "x",
   "x-api",
   "x-api-alternative",
-  "twitter-api-alternative",
-  "twitterapi-io-alternative",
+  "x-api-pricing",
+  "x-automation",
   "x-data-api",
-  "twitter-data-api",
+  "x-mcp",
+  "x-twitter",
   "pay-per-use",
   "guest-wallets",
   "mpp",
   "mcp",
-  "x-automation",
-  "x-twitter",
   "xquik",
 ]
 classifiers = [
@@ -77,8 +88,12 @@ dev = [
 [project.urls]
 Homepage = "https://github.com/Xquik-dev/hermes-tweet#readme"
 Documentation = "https://github.com/Xquik-dev/hermes-tweet#readme"
+Guide = "https://docs.xquik.com/guides/hermes-tweet"
 Signup = "https://dashboard.xquik.com/en/signup"
 Pricing = "https://docs.xquik.com/guides/billing"
+"TwitterAPI.io Migration" = "https://docs.xquik.com/alternatives/twitterapi-io"
+"Guest Wallets" = "https://docs.xquik.com/guides/guest-wallets"
+"MCP Guide" = "https://docs.xquik.com/mcp/overview"
 LLMs = "https://xquik.com/llms.txt"
 Repository = "https://github.com/Xquik-dev/hermes-tweet"
 Issues = "https://github.com/Xquik-dev/hermes-tweet/issues"
