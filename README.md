@@ -1,4 +1,4 @@
-# Hermes X (Twitter) plugin for Hermes agent
+# Hermes Tweet X (Twitter) plugin for Hermes Agent
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
