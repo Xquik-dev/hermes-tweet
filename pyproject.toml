@@ -81,7 +81,7 @@ dev = [
   "pytest-cov>=7.1.0",
   "ruff>=0.16.3",
   "twine>=7.0.0",
-  "types-PyYAML>=6.0.12.20260815",
+  "types-PyYAML>=6.0.12.20261216",
   "mypy==2.4.1",
 ]
 
