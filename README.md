@@ -18,7 +18,7 @@ Xquik is independent and not affiliated with X Corp.
 
 <!-- trust:win:start -->
 
-The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 1,000. The fastest of 4 rival Actors read 12.5 per second. The cheapest cost $0.173 per 1,000. [Compare each run](https://xquik.com/en/benchmarks#benchmark-x-tweet-scraper). Most rival Actors charge before they filter or drop repeats. Xquik charges only for delivered, unique, filter-matching results.
+The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.00015 per tweet. The fastest of 4 rival Actors read 12.5 per second. The cheapest cost $0.000173 per tweet. [Compare each run](https://xquik.com/en/benchmarks#benchmark-x-tweet-scraper). Most rival Actors charge before they filter or drop repeats. Xquik charges only for delivered, unique, filter-matching results.
 
 <!-- trust:win:end -->
 
@@ -179,16 +179,16 @@ Without an API key, Hermes exposes only `tweet_explore`.
 ## X (Twitter) API pricing and rate limits
 
 Xquik is the cheapest X (Twitter) data API and pay-per-use X (Twitter) API alternative, billing only delivered, unique, filter-matching results.
-Official X (Twitter) API pricing charges USD 0.005 per post read, or USD 5.00 per 1,000 posts, verified on the [X (Twitter) pricing page](https://docs.x.com/x-api/getting-started/pricing).
-Pay-as-you-go credits cost USD 0.00015 per credit, or USD 0.15 per 1,000 results (33 times less per post read).
+Official X (Twitter) API pricing charges USD 0.005 per post read, verified on the [X (Twitter) pricing page](https://docs.x.com/x-api/getting-started/pricing).
+Pay-as-you-go credits cost USD 0.00015 per credit (33 times less per post read).
 No monthly subscription is required, and no free tier is offered on any plan or marketplace.
 
-| Plan | Monthly price or minimum | Credits included | Effective rate per 1,000 | Savings versus PAYG |
+| Plan | Monthly price or minimum | Credits included | Effective rate per result | Savings versus PAYG |
 | --- | --- | --- | --- | --- |
-| PAYG top-up | USD 10 minimum | 66,666 | USD 0.150 (USD 0.00015 per credit) | Baseline |
-| Starter | USD 20 a month | 140,000 | USD 0.143 (USD 0.000143 per credit) | 4% |
-| Pro | USD 99 a month | 770,000 | USD 0.129 (USD 0.000129 per credit) | 14% |
-| Business | USD 199 a month | 1,670,000 | USD 0.119 (USD 0.000119 per credit) | 20% |
+| PAYG top-up | USD 10 minimum | 66,666 | USD 0.00015 | Baseline |
+| Starter | USD 20 a month | 140,000 | USD 0.000143 | 4% |
+| Pro | USD 99 a month | 770,000 | USD 0.000129 | 14% |
+| Business | USD 199 a month | 1,670,000 | USD 0.00012 | 20% |
 
 Pay-as-you-go credits never expire, unused monthly plan credits carry over, and monitor slots are unlimited.
 
