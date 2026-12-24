@@ -6,10 +6,11 @@ Earlier releases are listed on the
 ## 0.1.17
 
 - The catalog lists 182 endpoints from the current API spec, up from 102.
-- 30 endpoints that charge credits no longer show as free.
+- 31 endpoints that charge credits no longer show as free.
 - The catalog drops the draw and extraction export downloads. Call them directly over REST.
+- `tweet_action` no longer creates webhooks (`POST /api/v1/webhooks`). Xquik shows a webhook signing secret only once, so create webhooks in the dashboard or over REST instead of through an agent.
 - An extraction results page holds up to 10,000 results.
-- The compatibility check covers Hermes Agent v0.23.5.
+- The compatibility check covers Hermes Agent v1.1.0.
 
 ## 0.1.16
 
