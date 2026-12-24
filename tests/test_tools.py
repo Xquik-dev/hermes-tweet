@@ -6,18 +6,40 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+import pytest
+
 from hermes_tweet import tools
 from hermes_tweet.tools import call_action, call_read, explore
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    import pytest
-
     from hermes_tweet.client import JsonValue
 
 _decode_json: Callable[[str], JsonValue] = json.loads
 OK_RESPONSE = '{"ok": true}'
+OTHER_PATH_IDS = [
+    ".",
+    "..",
+    "%2e",
+    "%2e%2e",
+    "%2E%2e",
+    ".%2e",
+    "%252e%252e",
+    "%25252e%25252e",
+    "..%2f..",
+    "a%2F..",
+    "a%252f..",
+    "..%5c..",
+    "a%5C..",
+    "a\\..",
+    "..%20",
+    ".;",
+    "..;",
+    "..;x",
+    "%2e%2e;",
+    "..%3b",
+]
 
 
 def decode_object(text: str) -> dict[str, JsonValue]:
@@ -265,6 +287,29 @@ def test_read_returns_handler_error(monkeypatch: pytest.MonkeyPatch) -> None:
     assert _decode_json(call_read({"path": "/api/v1/account"})) == {
         "success": False,
         "error": tools.TOOL_FAILURE_ERROR,
+    }
+
+
+@pytest.mark.parametrize("path_id", OTHER_PATH_IDS)
+def test_read_checks_path_ids(monkeypatch: pytest.MonkeyPatch, path_id: str) -> None:
+    monkeypatch.setattr(tools, "request", None)
+    path = f"/api/v1/x/lists/{path_id}/tweets"
+
+    assert _decode_json(call_read({"path": path})) == {
+        "success": False,
+        "error": f"Endpoint unavailable. Choose a catalog-listed route: GET {path}",
+    }
+
+
+@pytest.mark.parametrize("path_id", OTHER_PATH_IDS)
+def test_action_checks_path_ids(monkeypatch: pytest.MonkeyPatch, path_id: str) -> None:
+    monkeypatch.setattr(tools, "action_enabled", lambda: True)
+    monkeypatch.setattr(tools, "request", None)
+    path = f"/api/v1/x/users/{path_id}/follow"
+
+    assert _decode_json(call_action({"method": "POST", "path": path, "reason": "test"})) == {
+        "success": False,
+        "error": f"Endpoint unavailable. Choose a catalog-listed route: POST {path}",
     }
 
 

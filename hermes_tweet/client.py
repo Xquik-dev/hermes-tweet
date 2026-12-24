@@ -7,7 +7,6 @@ import json
 import os
 from math import isfinite
 from typing import TYPE_CHECKING, TypeAlias, TypeGuard
-from urllib.parse import urljoin
 
 import httpx
 
@@ -149,7 +148,7 @@ def request(
             "error": "API key missing. Set XQUIK_API_KEY in the runtime environment.",
         }
 
-    url = urljoin(base_url(), normalized_path.lstrip("/"))
+    url = base_url() + normalized_path.lstrip("/")
     try:
         with httpx.Client(timeout=TIMEOUT_SECONDS) as client:
             response = client.request(
