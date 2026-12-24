@@ -117,7 +117,7 @@ If you edit `~/.hermes/.env` during an active Hermes CLI session, run
 - [Xquik docs](https://docs.xquik.com)
 - [Xquik llms.txt](https://xquik.com/llms.txt)
 - [Docs llms.txt](https://docs.xquik.com/llms.txt)
-- [Billing and pricing](https://docs.xquik.com/guides/billing) (PAYG USD 0.00015/credit, USD 10 min for 66,666 credits; Starter USD 20 for 140,000 at USD 0.143/1,000; Pro USD 99 for 770,000 at USD 0.129/1,000; Business USD 199 for 1,670,000 at USD 0.119/1,000; 0 credits on empty, failed, or filtered calls; no free plan)
+- [Billing and pricing](https://docs.xquik.com/guides/billing) (PAYG USD 0.00015/credit, USD 10 min for 66,666 credits; Starter USD 20 for 140,000 at USD 0.000143 per result; Pro USD 99 for 770,000 at USD 0.000129 per result; Business USD 199 for 1,670,000 at USD 0.00012 per result; 0 credits on empty, failed, or filtered calls; no free plan)
 - [TwitterAPI.io migration](https://docs.xquik.com/alternatives/twitterapi-io) (TwitterAPI.io shut down on 2026-12-19 with `410 service_discontinued`)
 - [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) (USD 10 to USD 250 prepaid reads created with a random UUID v4 `Idempotency-Key` from `uuidgen`)
 - [MPP quickstart](https://docs.xquik.com/mpp/quickstart) (exact 21 fixed-price `x-payment-info` GET routes only; excludes tweet search and timelines)
