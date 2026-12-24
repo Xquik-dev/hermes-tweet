@@ -323,7 +323,7 @@ Hermes Tweet calls that API, not the official X API.
 - [X (Twitter) scraper API and X (Twitter) MCP server](https://github.com/Xquik-dev/x-twitter-scraper) with REST, MCP, and Skill.
 - X (Twitter) API SDKs for [TypeScript](https://github.com/Xquik-dev/x-twitter-scraper-typescript), [Python](https://github.com/Xquik-dev/x-twitter-scraper-python), [Go](https://github.com/Xquik-dev/x-twitter-scraper-go), and [Ruby](https://github.com/Xquik-dev/x-twitter-scraper-ruby).
 - X (Twitter) API SDKs for [Java](https://github.com/Xquik-dev/x-twitter-scraper-java), [Kotlin](https://github.com/Xquik-dev/x-twitter-scraper-kotlin), [C#](https://github.com/Xquik-dev/x-twitter-scraper-csharp), and [PHP](https://github.com/Xquik-dev/x-twitter-scraper-php).
-- [X (Twitter) CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli).
+- [Twitter CLI & X CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli).
 - [X (Twitter) advanced search operators](https://github.com/Xquik-dev/x-twitter-advanced-search) and the [X (Twitter) API alternative skill](https://github.com/Xquik-dev/x-api).
 - X (Twitter) agent plugin for [OpenClaw](https://github.com/Xquik-dev/tweetclaw) and the [X (Twitter) API documentation source](https://github.com/Xquik-dev/xquik-docs).
 - X (Twitter) integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Prefect](https://github.com/Xquik-dev/prefect-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack), [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik), [Terraform](https://github.com/Xquik-dev/terraform-provider-x-twitter-scraper), [Convex](https://github.com/Xquik-dev/xquik-convex), [Supabase](https://github.com/Xquik-dev/xquik-supabase), and [Strapi](https://github.com/Xquik-dev/strapi-plugin-xquik).
