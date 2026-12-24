@@ -11,7 +11,7 @@ signature verification steps.
 - Published by Xquik.
 - **Repository.** https://github.com/Xquik-dev/hermes-tweet
 - Licensed under MIT.
-- **Version.** 0.1.17
+- **Version.** 0.1.18
 - **Primary Skill.** `SKILL.md`
 
 ## Use case

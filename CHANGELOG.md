@@ -3,7 +3,13 @@
 Earlier releases are listed on the
 [GitHub releases page](https://github.com/Xquik-dev/hermes-tweet/releases).
 
+## 0.1.18
+
+- `tweet_read` and `tweet_action` now check path IDs more strictly. Standard IDs, handles, and encoded links work as before.
+
 ## 0.1.17
+
+Version 0.1.17 was not published to PyPI. Its changes ship on PyPI in 0.1.18.
 
 - The catalog lists 182 endpoints from the current API spec, up from 102.
 - 31 endpoints that charge credits no longer show as free.
@@ -11,7 +17,6 @@ Earlier releases are listed on the
 - `tweet_action` no longer creates webhooks (`POST /api/v1/webhooks`). Xquik shows a webhook signing secret only once, so create webhooks in the dashboard or over REST instead of through an agent.
 - An extraction results page holds up to 10,000 results.
 - The compatibility check covers Hermes Agent v1.1.0.
-- `tweet_read` and `tweet_action` now check path IDs more strictly. Standard IDs, handles, and encoded links work as before.
 
 ## 0.1.16
 
