@@ -7,7 +7,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hermes-tweet"
-version = "0.1.17"
+version = "0.1.18"
 description = "Cheapest X (Twitter) API plugin for Hermes Agent from $0.00015 per result. Twitter search for posts & tweets, monitoring, follower exports & approved X actions. Not affiliated with X Corp."
 readme = "README.md"
 requires-python = ">=3.11"
