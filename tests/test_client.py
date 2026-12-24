@@ -208,6 +208,18 @@ def test_request_normalizes_path_whitespace(monkeypatch: pytest.MonkeyPatch) -> 
     assert FakeClient.last_request["url"] == "https://xquik.com/api/v1/account"
 
 
+@pytest.mark.parametrize("path", ["/api/v1/x/tweets/123;", "/api/v1/x/tweets/;"])
+def test_request_keeps_the_path(monkeypatch: pytest.MonkeyPatch, path: str) -> None:
+    monkeypatch.setenv("XQUIK_API_KEY", "xq_test")
+    monkeypatch.setattr(httpx, "Client", FakeClient)
+    FakeClient.response = _response(200, json_data={"ok": True})
+    FakeClient.error = None
+
+    assert client.request("GET", path) == {"ok": True}
+    assert FakeClient.last_request is not None
+    assert FakeClient.last_request["url"] == f"https://xquik.com{path}"
+
+
 def test_request_normalizes_method_whitespace(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("XQUIK_API_KEY", "xq_test")
     monkeypatch.setattr(httpx, "Client", FakeClient)

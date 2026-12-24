@@ -7,6 +7,8 @@ import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import pytest
+
 from hermes_tweet.catalog import (
     ENDPOINTS,
     Endpoint,
@@ -55,6 +57,29 @@ def test_matches_openapi_path_parameters() -> None:
     assert matches_path("/api/v1/x/tweets/{id}", "/api/v1/x/tweets/123/extra") is False
     assert matches_path("/api/v1/x/tweets/{id}", "/api/v1/x/users/123") is False
     assert matches_path("/api/v1/x/tweets/{id}", "/api/v1/x/tweets") is False
+
+
+@pytest.mark.parametrize("template", ["/api/v1/x/lists/{id}/tweets", "/api/v1/x/lists/:id/tweets"])
+@pytest.mark.parametrize(
+    "path_id",
+    [
+        "44196397",
+        "nasa",
+        "user.name",
+        "a..b",
+        "...",
+        ".name",
+        "name.",
+        "a%20b",
+        "100%25",
+        "a%2Fb",
+        "a;b",
+        "123;",
+        "https%3A%2F%2Fx.com%2Fi%2Flists%2F20",
+    ],
+)
+def test_matches_usual_path_ids(template: str, path_id: str) -> None:
+    assert matches_path(template, f"/api/v1/x/lists/{path_id}/tweets") is True
 
 
 def test_catalog_contains_tweet_search() -> None:

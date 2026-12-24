@@ -7,7 +7,7 @@ import json
 from dataclasses import dataclass
 from importlib.resources import files
 from typing import TYPE_CHECKING
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -138,6 +138,20 @@ def normalize_path(path: str) -> str:
     return urlsplit(path.strip()).path
 
 
+def _is_placeholder(segment: str) -> bool:
+    return segment.startswith(":") or (segment.startswith("{") and segment.endswith("}"))
+
+
+def _is_path_id(segment: str) -> bool:
+    decoded = segment
+    while (following := unquote(decoded)) != decoded:
+        decoded = following
+    parts = decoded.replace("\\", "/").split("/")
+    return bool(segment) and not any(
+        part.partition(";")[0].strip() in {".", ".."} for part in parts
+    )
+
+
 def matches_path(template: str, concrete: str) -> bool:
     normalized_template = normalize_path(template)
     normalized_concrete = normalize_path(concrete)
@@ -150,15 +164,10 @@ def matches_path(template: str, concrete: str) -> bool:
     for template_segment, concrete_segment in zip(
         template_segments, concrete_segments, strict=True
     ):
-        if template_segment.startswith("{") and template_segment.endswith("}"):
-            if not concrete_segment:
+        if _is_placeholder(template_segment):
+            if not _is_path_id(concrete_segment):
                 return False
-            continue
-        if template_segment.startswith(":"):
-            if not concrete_segment:
-                return False
-            continue
-        if template_segment != concrete_segment:
+        elif template_segment != concrete_segment:
             return False
     return True
 
