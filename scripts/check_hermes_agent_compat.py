@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 USER_AGENT: Final = "HermesTweetHermesAgentCompat/1.0"
 LATEST_RELEASE_URL: Final = "https://api.github.com/repos/NousResearch/hermes-agent/releases/latest"
 SOURCE_URL: Final = "https://raw.githubusercontent.com/NousResearch/hermes-agent"
-REVIEWED_RELEASE: Final = "v1.1.0"
+REVIEWED_RELEASE: Final = "v1.1.1"
 DEVELOPMENT_BRANCH: Final = "main"
 DOC_TIMEOUT_SECONDS: Final = 30.0
 RETRY_DELAYS_SECONDS: Final = (2.0, 8.0)
@@ -186,7 +186,7 @@ SOURCE_CHECKS: Final = (
     ),
     SourceCheck(
         path="pm/plugin_declarations.py",
-        expected_sha="8db02c020913b243d2f4f7268ded41d6a66859f4",
+        expected_sha="98da585fabd57d024e1a1b775c943c3e409ad9c0",
         required_terms=(
             "python_runtime",
             "external",
