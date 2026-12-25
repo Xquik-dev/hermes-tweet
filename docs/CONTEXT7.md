@@ -65,8 +65,8 @@ expected safe gating.
 | `tweet_action` | Call write-like or private endpoints when actions are enabled. |
 
 Use `tweet_explore` first. Then call `tweet_read` with a concrete
-`/api/v1/...` path for account checks, tweet search, user lookup, trends,
-media reads, monitors, webhooks, draws, or extraction jobs.
+`/api/v1/...` path for public reads such as tweet search, user lookup, trends,
+or radar.
 Copied endpoint URLs are accepted only when they resolve to catalog-listed
 paths.
 
@@ -96,13 +96,13 @@ changes.
 
 ```bash
 hermes tools list
-hermes -z "Use tweet_explore, then read /api/v1/account. Do not call tweet_action." --toolsets hermes-tweet
+hermes -z "Use tweet_explore, then read /api/v1/radar. Do not call tweet_action." --toolsets hermes-tweet
 ```
 
 Expect these results.
 
 - `tweet_explore` finds endpoints without using the API key.
-- `tweet_read` can read `/api/v1/account` after `XQUIK_API_KEY` is set.
+- `tweet_read` can read `/api/v1/radar` after `XQUIK_API_KEY` is set.
 - `tweet_action` stays disabled unless `HERMES_TWEET_ENABLE_ACTIONS=true`.
 - `/xstatus` and `/xtrends` are registered slash commands.
 

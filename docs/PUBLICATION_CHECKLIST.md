@@ -147,7 +147,7 @@ key into chat, commits, PRs, issues, or logs.
 
 ```bash
 hermes tools list
-hermes -z "Use tweet_explore, then read /api/v1/account. Do not call tweet_action." --toolsets hermes-tweet
+hermes -z "Use tweet_explore, then read /api/v1/radar. Do not call tweet_action." --toolsets hermes-tweet
 ```
 
 Expect these results.

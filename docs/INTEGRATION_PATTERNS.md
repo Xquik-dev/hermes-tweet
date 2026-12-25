@@ -84,8 +84,7 @@ Skip archived repos, demos, product wrappers, mirrors, and MCP-only adapters.
 ## Choose a tool
 
 - Use `tweet_explore` first when a user asks what Hermes Tweet can do.
-- Use `tweet_read` for public or account read routes that the catalog marks as
-  read-safe.
+- Use `tweet_read` for public read routes that the catalog marks as read-safe.
 - Copied endpoint URLs are fine, but Hermes Tweet matches only catalog-listed
   paths.
 - Use `tweet_action` only when the user asks for posting, replies, DMs,

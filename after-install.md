@@ -31,7 +31,7 @@ export HERMES_TWEET_ENABLE_ACTIONS=false
 Run this smoke test.
 
 ```bash
-hermes -z "Use tweet_explore, then read /api/v1/account. Do not call tweet_action." --toolsets hermes-tweet
+hermes -z "Use tweet_explore, then read /api/v1/radar. Do not call tweet_action." --toolsets hermes-tweet
 ```
 
 Use catalog-listed `/api/v1/...` paths from `tweet_explore`. Copied endpoint

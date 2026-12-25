@@ -40,6 +40,34 @@ OTHER_PATH_IDS = [
     "%2e%2e;",
     "..%3b",
 ]
+PRIVATE_READ_PATHS: tuple[str, ...] = (
+    "/api/v1/account",
+    "/api/v1/activity",
+    "/api/v1/activity/act_123",
+    "/api/v1/credits",
+    "/api/v1/drafts",
+    "/api/v1/drafts/drf_123",
+    "/api/v1/draws",
+    "/api/v1/draws/drw_123",
+    "/api/v1/extractions",
+    "/api/v1/extractions/ext_123",
+    "/api/v1/monitors",
+    "/api/v1/monitors/keywords",
+    "/api/v1/monitors/keywords/kw_123",
+    "/api/v1/monitors/mon_123",
+    "/api/v1/monitors/posts",
+    "/api/v1/monitors/posts/pm_123",
+    "/api/v1/monitors/posts/pm_123/metrics",
+    "/api/v1/styles",
+    "/api/v1/styles/compare",
+    "/api/v1/styles/nasa",
+    "/api/v1/styles/nasa/performance",
+    "/api/v1/x/dm/123/history",
+    "/api/v1/x/tweets/123/favoriters",
+    "/api/v1/x/users/123/followers-you-know",
+    "/api/v1/x/users/123/likes",
+    "/api/v1/x/write-actions/wa_123",
+)
 
 
 def decode_object(text: str) -> dict[str, JsonValue]:
@@ -54,6 +82,20 @@ def test_read_rejects_action_endpoint() -> None:
     assert result["success"] is False
     assert isinstance(error, str)
     assert "tweet_action" in error
+
+
+@pytest.mark.parametrize("path", PRIVATE_READ_PATHS)
+def test_read_rejects_private_account_endpoints(
+    monkeypatch: pytest.MonkeyPatch,
+    path: str,
+) -> None:
+    monkeypatch.delenv("HERMES_TWEET_ENABLE_ACTIONS", raising=False)
+    monkeypatch.setattr(tools, "request", None)
+
+    assert _decode_json(call_read({"path": path})) == {
+        "success": False,
+        "error": "Read blocked. Use tweet_action for private or write-like endpoints.",
+    }
 
 
 def test_action_is_disabled_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -166,10 +208,10 @@ def test_read_normalizes_path_values(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(tools, "request", fake_request)
 
-    assert _decode_json(call_read({"path": " /api/v1/account "})) == {
+    assert _decode_json(call_read({"path": " /api/v1/radar "})) == {
         "body": None,
         "method": "GET",
-        "path": "/api/v1/account",
+        "path": "/api/v1/radar",
         "query": None,
     }
     assert _decode_json(call_read({"path": None})) == {
@@ -191,10 +233,10 @@ def test_read_normalizes_copied_endpoint_url_before_request(
 
     monkeypatch.setattr(tools, "request", fake_request)
 
-    assert _decode_json(call_read({"path": "https://xquik.com/api/v1/account"})) == {
+    assert _decode_json(call_read({"path": "https://xquik.com/api/v1/radar"})) == {
         "body": None,
         "method": "GET",
-        "path": "/api/v1/account",
+        "path": "/api/v1/radar",
         "query": None,
     }
 
@@ -207,10 +249,9 @@ def test_read_rejects_query_or_fragment_in_path(monkeypatch: pytest.MonkeyPatch)
         "error": "Query parameters misplaced. Pass them through the query object.",
     }
     assert (
-        _decode_json(call_read({"path": "https://xquik.com/api/v1/account?ignored=true"}))
-        == expected
+        _decode_json(call_read({"path": "https://xquik.com/api/v1/radar?ignored=true"})) == expected
     )
-    assert _decode_json(call_read({"path": "/api/v1/account#section"})) == expected
+    assert _decode_json(call_read({"path": "/api/v1/radar#section"})) == expected
 
 
 def test_read_rejects_non_catalog_copied_url_before_request(
@@ -238,10 +279,10 @@ def test_read_success_without_query_dict(monkeypatch: pytest.MonkeyPatch) -> Non
 
     monkeypatch.setattr(tools, "request", fake_request)
 
-    assert _decode_json(call_read({"path": "/api/v1/account", "query": []})) == {
+    assert _decode_json(call_read({"path": "/api/v1/radar", "query": []})) == {
         "body": None,
         "method": "GET",
-        "path": "/api/v1/account",
+        "path": "/api/v1/radar",
         "query": None,
     }
 
@@ -260,7 +301,7 @@ def test_read_ignores_empty_query_after_normalization(monkeypatch: pytest.Monkey
     assert _decode_json(
         call_read(
             {
-                "path": "/api/v1/account",
+                "path": "/api/v1/radar",
                 "query": {
                     1: "ignored",
                     "  ": "ignored",
@@ -273,7 +314,7 @@ def test_read_ignores_empty_query_after_normalization(monkeypatch: pytest.Monkey
     ) == {
         "body": None,
         "method": "GET",
-        "path": "/api/v1/account",
+        "path": "/api/v1/radar",
         "query": None,
     }
 
@@ -284,7 +325,7 @@ def test_read_returns_handler_error(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(tools, "find_endpoint", fail)
 
-    assert _decode_json(call_read({"path": "/api/v1/account"})) == {
+    assert _decode_json(call_read({"path": "/api/v1/radar"})) == {
         "success": False,
         "error": tools.TOOL_FAILURE_ERROR,
     }
@@ -583,20 +624,63 @@ def test_action_returns_handler_error(monkeypatch: pytest.MonkeyPatch) -> None:
     }
 
 
+def test_action_allows_private_get_endpoints_when_enabled(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fake_request(
+        method: str,
+        path: str,
+        query: dict[str, str] | None = None,
+        body: object | None = None,
+    ) -> dict[str, object]:
+        return {"method": method, "path": path, "query": query, "body": body}
+
+    monkeypatch.setattr(tools, "action_enabled", lambda: True)
+    monkeypatch.setattr(tools, "request", fake_request)
+
+    assert _decode_json(
+        call_action({"method": "GET", "path": "/api/v1/drafts", "reason": "review drafts"})
+    ) == {
+        "body": None,
+        "method": "GET",
+        "path": "/api/v1/drafts",
+        "query": None,
+    }
+
+
 def test_slash_commands(monkeypatch: pytest.MonkeyPatch) -> None:
-    calls: list[dict[str, object]] = []
+    read_calls: list[dict[str, object]] = []
+    request_calls: list[tuple[str, str]] = []
 
     def fake_call_read(args: dict[str, object]) -> str:
-        calls.append(args)
+        read_calls.append(args)
         return OK_RESPONSE
 
-    monkeypatch.setattr(tools, "call_read", fake_call_read)
+    def fake_request(method: str, path: str) -> dict[str, object]:
+        request_calls.append((method, path))
+        return {"ok": True}
 
-    assert tools.xstatus(None) == OK_RESPONSE
+    monkeypatch.delenv("HERMES_TWEET_ENABLE_ACTIONS", raising=False)
+    monkeypatch.setattr(tools, "call_read", fake_call_read)
+    monkeypatch.setattr(tools, "request", fake_request)
+
+    assert _decode_json(tools.xstatus(None)) == {"ok": True}
     assert tools.xtrends(" tech ") == OK_RESPONSE
     assert tools.xtrends(None) == OK_RESPONSE
-    assert calls == [
-        {"path": "/api/v1/account"},
+    assert request_calls == [("GET", "/api/v1/account")]
+    assert read_calls == [
         {"path": "/api/v1/x/trends", "query": {"category": "tech"}},
         {"path": "/api/v1/x/trends", "query": None},
     ]
+
+
+def test_xstatus_returns_handler_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail(_method: str, _path: str) -> dict[str, object]:
+        raise ValueError("simulated status failure")
+
+    monkeypatch.setattr(tools, "request", fail)
+
+    assert _decode_json(tools.xstatus(None)) == {
+        "success": False,
+        "error": tools.TOOL_FAILURE_ERROR,
+    }

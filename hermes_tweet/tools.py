@@ -143,7 +143,10 @@ def call_action(args: object, **_: object) -> str:
 
 def xstatus(raw_args: object = "") -> str:
     _ = raw_args
-    return call_read({"path": "/api/v1/account"})
+    try:
+        return dumps(request("GET", "/api/v1/account"))
+    except Exception:
+        return dumps({"success": False, "error": TOOL_FAILURE_ERROR})
 
 
 def xtrends(raw_args: object = "") -> str:
