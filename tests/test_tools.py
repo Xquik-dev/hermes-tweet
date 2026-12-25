@@ -40,6 +40,34 @@ OTHER_PATH_IDS = [
     "%2e%2e;",
     "..%3b",
 ]
+PRIVATE_READ_PATHS: tuple[str, ...] = (
+    "/api/v1/account",
+    "/api/v1/activity",
+    "/api/v1/activity/act_123",
+    "/api/v1/credits",
+    "/api/v1/drafts",
+    "/api/v1/drafts/drf_123",
+    "/api/v1/draws",
+    "/api/v1/draws/drw_123",
+    "/api/v1/extractions",
+    "/api/v1/extractions/ext_123",
+    "/api/v1/monitors",
+    "/api/v1/monitors/keywords",
+    "/api/v1/monitors/keywords/kw_123",
+    "/api/v1/monitors/mon_123",
+    "/api/v1/monitors/posts",
+    "/api/v1/monitors/posts/pm_123",
+    "/api/v1/monitors/posts/pm_123/metrics",
+    "/api/v1/styles",
+    "/api/v1/styles/compare",
+    "/api/v1/styles/nasa",
+    "/api/v1/styles/nasa/performance",
+    "/api/v1/x/dm/123/history",
+    "/api/v1/x/tweets/123/favoriters",
+    "/api/v1/x/users/123/followers-you-know",
+    "/api/v1/x/users/123/likes",
+    "/api/v1/x/write-actions/wa_123",
+)
 
 
 def decode_object(text: str) -> dict[str, JsonValue]:
@@ -54,6 +82,20 @@ def test_read_rejects_action_endpoint() -> None:
     assert result["success"] is False
     assert isinstance(error, str)
     assert "tweet_action" in error
+
+
+@pytest.mark.parametrize("path", PRIVATE_READ_PATHS)
+def test_read_rejects_private_account_endpoints(
+    monkeypatch: pytest.MonkeyPatch,
+    path: str,
+) -> None:
+    monkeypatch.delenv("HERMES_TWEET_ENABLE_ACTIONS", raising=False)
+    monkeypatch.setattr(tools, "request", None)
+
+    assert _decode_json(call_read({"path": path})) == {
+        "success": False,
+        "error": "Read blocked. Use tweet_action for private or write-like endpoints.",
+    }
 
 
 def test_action_is_disabled_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
