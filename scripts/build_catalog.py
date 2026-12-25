@@ -42,15 +42,9 @@ PROHIBITED_STATIC = {
     ("POST", "/api/v1/x/account-connection-challenges/{id}/submit"),
 }
 
-ACTION_PREFIXES = (
-    "/api/v1/events",
-    "/api/v1/webhooks",
-    "/api/v1/x/accounts",
-    "/api/v1/x/bookmarks",
-    "/api/v1/x/dm",
-    "/api/v1/x/notifications",
-    "/api/v1/x/timeline",
-)
+PUBLIC_READ_PATHS = frozenset({"/api/v1/radar"})
+PUBLIC_TRENDS_PATH = "/api/v1/trends"
+PUBLIC_X_READ_PREFIX = "/api/v1/x/"
 
 
 def _is_mapping(value: object) -> TypeGuard[Mapping[object, object]]:
@@ -201,10 +195,25 @@ def _charges(operation: JsonDict) -> bool:
     return "x-payment-info" in operation or "402" in responses
 
 
-def _action(method: str, path: str) -> bool:
+def _allows_anonymous_read(operation: JsonDict) -> bool:
+    security = operation.get("security")
+    if not _is_list(security):
+        return False
+    return any(_is_mapping(requirement) and not requirement for requirement in security)
+
+
+def _is_public_read(method: str, path: str, operation: JsonDict) -> bool:
     if method != "GET":
+        return False
+    if path in PUBLIC_READ_PATHS:
         return True
-    return any(path == prefix or path.startswith(f"{prefix}/") for prefix in ACTION_PREFIXES)
+    if path != PUBLIC_TRENDS_PATH and not path.startswith(PUBLIC_X_READ_PREFIX):
+        return False
+    return _allows_anonymous_read(operation)
+
+
+def _action(method: str, path: str, operation: JsonDict) -> bool:
+    return not _is_public_read(method, path, operation)
 
 
 def build(source: Path) -> list[JsonDict]:
@@ -232,7 +241,7 @@ def build(source: Path) -> list[JsonDict]:
 
             output.append(
                 {
-                    "action": _action(method, path),
+                    "action": _action(method, path, operation_dict),
                     "category": _category(operation_dict.get("tags")),
                     "free": not _charges(operation_dict),
                     "method": method,

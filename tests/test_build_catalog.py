@@ -13,6 +13,10 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
+PUBLIC_SECURITY: list[dict[str, list[str]]] = [{"apiKey": []}, {"oauthBearer": []}, {}]
+ACCOUNT_SECURITY: list[dict[str, list[str]]] = [{"apiKey": []}, {"oauthBearer": []}]
+
+
 def write_openapi(tmp_path: Path, paths: dict[str, object]) -> Path:
     source = tmp_path / "openapi.yaml"
     document: dict[str, object] = {"paths": paths}
@@ -46,13 +50,28 @@ def test_build_skips_prohibited_account_and_support_endpoints(tmp_path: Path) ->
     assert [endpoint["path"] for endpoint in endpoints] == ["/api/v1/x/tweets/search"]
 
 
-def test_build_marks_non_get_and_action_prefix_gets_as_actions(tmp_path: Path) -> None:
+def test_build_allowlists_only_public_reads_as_non_actions(tmp_path: Path) -> None:
     source = write_openapi(
         tmp_path,
         {
-            "/events": {"get": {"summary": "List events"}},
-            "/x/tweets": {"post": {"summary": "Create tweet"}},
-            "/x/tweets/search": {"get": {"summary": "Search tweets"}},
+            "/account": {"get": {"summary": "Get account info", "security": []}},
+            "/activity": {"get": {"summary": "List activity"}},
+            "/drafts": {"get": {"summary": "List drafts", "security": ACCOUNT_SECURITY}},
+            "/events": {"get": {"summary": "List events", "security": PUBLIC_SECURITY}},
+            "/radar": {"get": {"summary": "Get radar", "security": ACCOUNT_SECURITY}},
+            "/trends": {"get": {"summary": "Get trends", "security": PUBLIC_SECURITY}},
+            "/x/tweets": {"post": {"summary": "Create tweet", "security": PUBLIC_SECURITY}},
+            "/x/tweets/search": {"get": {"summary": "Search tweets", "security": PUBLIC_SECURITY}},
+            "/x/tweets/{id}/favoriters": {
+                "get": {"summary": "List favoriters", "security": ACCOUNT_SECURITY}
+            },
+            "/x/users/{id}/followers-you-know": {
+                "get": {"summary": "List mutual followers", "security": ACCOUNT_SECURITY}
+            },
+            "/x/users/{id}/likes": {"get": {"summary": "List likes", "security": ACCOUNT_SECURITY}},
+            "/x/write-actions/{id}": {
+                "get": {"summary": "Get write action", "security": ACCOUNT_SECURITY}
+            },
         },
     )
 
@@ -60,9 +79,18 @@ def test_build_marks_non_get_and_action_prefix_gets_as_actions(tmp_path: Path) -
     actions_by_path = {endpoint["path"]: endpoint["action"] for endpoint in endpoints}
 
     assert actions_by_path == {
+        "/api/v1/account": True,
+        "/api/v1/activity": True,
+        "/api/v1/drafts": True,
         "/api/v1/events": True,
+        "/api/v1/radar": False,
+        "/api/v1/trends": False,
         "/api/v1/x/tweets": True,
         "/api/v1/x/tweets/search": False,
+        "/api/v1/x/tweets/{id}/favoriters": True,
+        "/api/v1/x/users/{id}/followers-you-know": True,
+        "/api/v1/x/users/{id}/likes": True,
+        "/api/v1/x/write-actions/{id}": True,
     }
 
 
@@ -82,6 +110,7 @@ def test_build_extracts_parameters_request_body_response_and_payment(
                 ],
                 "get": {
                     "summary": "Search tweets",
+                    "security": PUBLIC_SECURITY,
                     "tags": ["Tweets"],
                     "parameters": [
                         {
@@ -215,6 +244,7 @@ def test_build_defaults_empty_metadata(tmp_path: Path) -> None:
 
     [endpoint] = build_catalog.build(source)
 
+    assert endpoint["action"] is True
     assert endpoint["category"] == "uncategorized"
     assert endpoint["free"] is True
     assert endpoint["method"] == "GET"

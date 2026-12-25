@@ -129,6 +129,48 @@ def test_catalog_excludes_binary_support_downloads() -> None:
 def test_explore_hides_actions_by_default() -> None:
     results = explore({"query": "post tweet", "limit": 100})
     assert all(item["action"] is False for item in results)
+    assert explore({"query": "saved drafts", "limit": 100}) == []
+    assert any(
+        item["path"] == "/api/v1/drafts"
+        for item in explore({"include_actions": True, "query": "saved drafts", "limit": 100})
+    )
+
+
+def test_catalog_marks_only_public_reads_as_non_action() -> None:
+    public_reads = [endpoint for endpoint in ENDPOINTS if not endpoint.action]
+    assert public_reads
+    assert all(
+        endpoint.method == "GET"
+        and (
+            endpoint.path in {"/api/v1/radar", "/api/v1/trends"}
+            or endpoint.path.startswith("/api/v1/x/")
+        )
+        for endpoint in public_reads
+    )
+    for private_path in (
+        "/api/v1/account",
+        "/api/v1/activity",
+        "/api/v1/activity/{id}",
+        "/api/v1/credits",
+        "/api/v1/drafts",
+        "/api/v1/drafts/{id}",
+        "/api/v1/draws",
+        "/api/v1/draws/{id}",
+        "/api/v1/extractions",
+        "/api/v1/extractions/{id}",
+        "/api/v1/monitors",
+        "/api/v1/monitors/keywords",
+        "/api/v1/monitors/posts",
+        "/api/v1/styles",
+        "/api/v1/styles/{id}/performance",
+        "/api/v1/x/tweets/{id}/favoriters",
+        "/api/v1/x/users/{id}/followers-you-know",
+        "/api/v1/x/users/{id}/likes",
+        "/api/v1/x/write-actions/{id}",
+    ):
+        endpoint = find_endpoint("GET", private_path)
+        assert endpoint is not None
+        assert endpoint.action is True
 
 
 def test_explore_parses_string_boolean_filters() -> None:

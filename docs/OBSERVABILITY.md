@@ -43,7 +43,7 @@ Use this check after you install or update Hermes Tweet.
 
 ```bash
 hermes tools list
-hermes -z "Use tweet_explore, then read /api/v1/account. Do not call tweet_action." --toolsets hermes-tweet
+hermes -z "Use tweet_explore, then read /api/v1/radar. Do not call tweet_action." --toolsets hermes-tweet
 ```
 
 Record only sanitized outcomes.
@@ -51,7 +51,7 @@ Record only sanitized outcomes.
 - Catalog exploration succeeded.
 - Copied endpoint URLs resolved only to catalog-listed `/api/v1/...` paths.
 - Without `XQUIK_API_KEY`, Hermes exposed only `tweet_explore` from this plugin.
-- With `XQUIK_API_KEY`, account read succeeded or returned a status code.
+- With `XQUIK_API_KEY`, the public read succeeded or returned a status code.
 - `tweet_action` stayed hidden or disabled when `HERMES_TWEET_ENABLE_ACTIONS`
   was unset.
 - `/xstatus` and `/xtrends` were registered.
