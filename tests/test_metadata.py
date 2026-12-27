@@ -685,7 +685,7 @@ def test_public_repo_ignore_rules_cover_local_artifacts() -> None:
 
 def test_only_the_release_workflow_can_run() -> None:
     workflows = ROOT / ".github" / "workflows"
-    release = workflows / "release.yml"
+    release = workflows / "publish.yml"
     assert list(workflows.iterdir()) == [release]
     workflow = load_mapping(release)
     events = require_mapping(workflow["on"])
