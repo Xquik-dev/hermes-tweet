@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 USER_AGENT: Final = "HermesTweetHermesAgentCompat/1.0"
 LATEST_RELEASE_URL: Final = "https://api.github.com/repos/NousResearch/hermes-agent/releases/latest"
 SOURCE_URL: Final = "https://raw.githubusercontent.com/NousResearch/hermes-agent"
-REVIEWED_RELEASE: Final = "v1.1.1"
+REVIEWED_RELEASE: Final = "v1.1.2"
 DEVELOPMENT_BRANCH: Final = "main"
 DOC_TIMEOUT_SECONDS: Final = 30.0
 RETRY_DELAYS_SECONDS: Final = (2.0, 8.0)
@@ -103,7 +103,7 @@ PAGE_CHECKS: Final = (
 SOURCE_CHECKS: Final = (
     SourceCheck(
         path="hermes_cli/plugins.py",
-        expected_sha="0442458720907681e6e1ca085bc02fa763dd8fc1",
+        expected_sha="791454ed56d4e3ab763cc5d125b97419bd460b5d",
         required_terms=(
             "ENTRY_POINTS_GROUP",
             "discover_entrypoint_manifests",
@@ -115,7 +115,7 @@ SOURCE_CHECKS: Final = (
     ),
     SourceCheck(
         path="hermes_cli/plugins_context.py",
-        expected_sha="357fe40a21690a1723b69f6cdfeb6b3b4066f1fe",
+        expected_sha="b42b11c10d30d732e3d61a8851dbae0e7a0d1207",
         required_terms=(
             "def register_tool",
             "def register_command",
@@ -136,7 +136,7 @@ SOURCE_CHECKS: Final = (
     ),
     SourceCheck(
         path="tools/registry.py",
-        expected_sha="47a8358be5c593e5ba58204b0ba915e288a5cf71",
+        expected_sha="a19f6a811d3271edc7a3134c8c826319ece0de6f",
         required_terms=(
             "check_fn",
             "requires_env",
@@ -186,7 +186,7 @@ SOURCE_CHECKS: Final = (
     ),
     SourceCheck(
         path="pm/plugin_declarations.py",
-        expected_sha="98da585fabd57d024e1a1b775c943c3e409ad9c0",
+        expected_sha="47eeb0ad3bc80040131b1aa009fab2f0cf974440",
         required_terms=(
             "python_runtime",
             "external",
