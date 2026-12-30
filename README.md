@@ -195,7 +195,7 @@ Pay-as-you-go credits never expire, unused monthly plan credits carry over, and 
 - **Public reads.** 1 credit per delivered tweet, profile, reply, or follower. Trends cost 1 credit per request. X Articles cost 5 credits per call, and AI analysis costs 2 credits per analyzed post.
 - **Tweets and replies.** 30 credits per text post or reply, plus 2 credits per started MB of attached media.
 - **DMs and standard writes.** 10 credits per completed DM, like, repost, bookmark, media upload, or follow.
-- **Active monitors.** 30 credits per active monitor-hour. Stored events and signed webhooks are included. Account monitors check every second. Keyword searches can take an hour or more between checks.
+- **Active monitors.** 40 credits per active monitor-hour for account and post monitors, and 60 credits per active monitor-hour for keyword monitors. Stored events and signed webhooks are included. Account monitors check every second. Keyword searches can take an hour or more between checks.
 - **Zero-charge guarantee.** 0 credits on empty, failed, bad-input, duplicate, or filtered searches.
 
 Compare live [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) and X (Twitter) API cost for every route, or check [billing](https://dashboard.xquik.com/en/billing).
