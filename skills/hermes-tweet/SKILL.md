@@ -78,11 +78,11 @@ monitoring, and support triage. It also covers tweet search, creator research,
 giveaway audits, community audits, and controlled publishing.
 
 Use `tweet_explore` first when a user asks for a capability or Xquik API route.
-Use `tweet_read` only after a read-only endpoint is known. Public reads and
-search run on Xquik's own infrastructure with an Xquik API key. Connected X
-accounts serve only posting and write actions. Use `tweet_action` only when a
-user requests an action-gated operation such as writes, monitors, webhooks,
-extractions, draws, or media actions.
+Use `tweet_read` only after a read-only endpoint is known. Public reads need no
+X developer account and no connected X account. Posting and other writes need a
+connected X account. Use `tweet_action` only when a user requests an
+action-gated operation such as writes, monitors, webhooks, extractions, draws,
+or media actions.
 
 ## Prerequisites
 
