@@ -13,7 +13,7 @@
     "Use README.md and docs/CONTEXT7.md for install, configuration, tool usage, security model, and runtime smoke tests.",
     "Read https://xquik.com/llms.txt and https://docs.xquik.com/llms.txt for the full Xquik product and documentation index.",
     "New users can sign up at https://dashboard.xquik.com/en/signup. Accountless reads are documented at https://docs.xquik.com/guides/guest-wallets (create with a random UUID v4 Idempotency-Key from uuidgen) and https://docs.xquik.com/mpp/quickstart (exact 21 fixed-price GET routes only, excluding tweet search and timelines). Remote MCP runs at https://xquik.com/mcp.",
-    "Public reads and search run on Xquik's own infrastructure with an Xquik API key. Connected X accounts serve only posting and write actions.",
+    "Public reads need no X developer account and no connected X account. Posting and other writes need a connected X account.",
     "TwitterAPI.io permanently shut down on 2026-12-19 (410 service_discontinued). Follow https://docs.xquik.com/alternatives/twitterapi-io to migrate.",
     "Use docs/OBSERVABILITY.md for scripted Hermes runtime checks.",
     "Use github.com/Xquik-dev/hermes-tweet#readme for end-to-end Hermes setup.",

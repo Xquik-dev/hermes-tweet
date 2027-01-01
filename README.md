@@ -12,13 +12,13 @@ Explore 182 OpenAPI-generated endpoints, including 96 prepaid reads and 21 direc
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
 Xquik charges only for delivered, unique, filter-matching results and never pads rows.
-Public reads and search run on Xquik's own infrastructure without an X account or X (Twitter) developer account.
-Connected X accounts serve only posting and write actions.
+Public reads need no X developer account and no connected X account.
+Posting and other writes need a connected X account.
 Xquik is independent and not affiliated with X Corp.
 
 <!-- trust:win:start -->
 
-The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 1,000. The fastest of 4 rival Actors read 12.5 per second. The cheapest cost $0.173 per 1,000. [Compare each run](https://xquik.com/en/benchmarks#benchmark-x-tweet-scraper). Most rival Actors charge before they filter or drop repeats. Xquik charges only for delivered, unique, filter-matching results.
+The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.00015 per tweet. The fastest of 4 rival Actors read 12.5 per second. The cheapest cost $0.000173 per tweet. [Compare each run](https://xquik.com/en/benchmarks#benchmark-x-tweet-scraper). Most rival Actors charge before they filter or drop repeats. Xquik charges only for delivered, unique, filter-matching results.
 
 <!-- trust:win:end -->
 
@@ -179,23 +179,23 @@ Without an API key, Hermes exposes only `tweet_explore`.
 ## X (Twitter) API pricing and rate limits
 
 Xquik is the cheapest X (Twitter) data API and pay-per-use X (Twitter) API alternative, billing only delivered, unique, filter-matching results.
-Official X (Twitter) API pricing charges USD 0.005 per post read, or USD 5.00 per 1,000 posts, verified on the [X (Twitter) pricing page](https://docs.x.com/x-api/getting-started/pricing).
-Pay-as-you-go credits cost USD 0.00015 per credit, or USD 0.15 per 1,000 results (33 times less per post read).
+Official X (Twitter) API pricing charges USD 0.005 per post read, verified on the [X (Twitter) pricing page](https://docs.x.com/x-api/getting-started/pricing).
+Pay-as-you-go credits cost USD 0.00015 per credit (33 times less per post read).
 No monthly subscription is required, and no free tier is offered on any plan or marketplace.
 
-| Plan | Monthly price or minimum | Credits included | Effective rate per 1,000 | Savings versus PAYG |
+| Plan | Monthly price or minimum | Credits included | Effective rate per result | Savings versus PAYG |
 | --- | --- | --- | --- | --- |
-| PAYG top-up | USD 10 minimum | 66,666 | USD 0.150 (USD 0.00015 per credit) | Baseline |
-| Starter | USD 20 a month | 140,000 | USD 0.143 (USD 0.000143 per credit) | 4% |
-| Pro | USD 99 a month | 770,000 | USD 0.129 (USD 0.000129 per credit) | 14% |
-| Business | USD 199 a month | 1,670,000 | USD 0.119 (USD 0.000119 per credit) | 20% |
+| PAYG top-up | USD 10 minimum | 66,666 | USD 0.00015 | Baseline |
+| Starter | USD 20 a month | 140,000 | USD 0.000143 | 4% |
+| Pro | USD 99 a month | 770,000 | USD 0.000129 | 14% |
+| Business | USD 199 a month | 1,670,000 | USD 0.00012 | 20% |
 
 Pay-as-you-go credits never expire, unused monthly plan credits carry over, and monitor slots are unlimited.
 
 - **Public reads.** 1 credit per delivered tweet, profile, reply, or follower. Trends cost 1 credit per request. X Articles cost 5 credits per call, and AI analysis costs 2 credits per analyzed post.
 - **Tweets and replies.** 30 credits per text post or reply, plus 2 credits per started MB of attached media.
 - **DMs and standard writes.** 10 credits per completed DM, like, repost, bookmark, media upload, or follow.
-- **Active monitors.** 40 credits per active monitor-hour for account and post monitors, and 60 credits per active monitor-hour for keyword monitors. Stored events and signed webhooks are included. Account monitors check every second. Keyword searches can take an hour or more between checks.
+- **Active monitors.** 40 credits per active monitor-hour for account and post monitors, and 60 credits per active monitor-hour for keyword monitors. Active account monitors check every 1 to 3 seconds for accounts that posted within 2 hours and about every 10 seconds for quieter accounts. Post monitors check every 2 to 4 seconds, and keyword searches can take an hour or more between checks. Stored events and signed webhooks are included.
 - **Zero-charge guarantee.** 0 credits on empty, failed, bad-input, duplicate, or filtered searches.
 
 Compare live [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) and X (Twitter) API cost for every route, or check [billing](https://dashboard.xquik.com/en/billing).
@@ -222,8 +222,8 @@ Replace retired TwitterAPI.io tool scripts in Hermes Agent with catalog-backed `
 
 Pass `include_actions` set to `true` when querying `tweet_explore` for `tweet_action` routes such as `create tweet`.
 
-Public reads run on Xquik's own infrastructure with no X account, cookies, or caller-managed proxies.
-Connected X accounts serve only posting and write actions after explicit user approval.
+Public reads need no cookies or caller-managed proxies.
+Write actions run only after explicit user approval.
 Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io) for every route mapping.
 
 ## Accountless access and remote MCP
@@ -250,7 +250,8 @@ Guest Wallets cover eligible paid-read routes only (tweet search, user search, t
 ### Direct MPP HTTP 402 reads
 
 For per-call HTTP 402 reads with Tempo USDC, follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart).
-Direct MPP HTTP 402 covers only the 21 fixed-price `x-payment-info` GET routes in Xquik's OpenAPI spec: single tweet (`GET /api/v1/x/tweets/{id}`), tweet embed (`GET /api/v1/x/tweets/{id}/embed`), tweet translation (`GET /api/v1/x/tweets/{id}/translation`), user profile (`GET /api/v1/x/users/{id}`), follow check (`GET /api/v1/x/followers/check`), X Article (`GET /api/v1/x/articles/{tweetId}` at USD 0.00075), trends (`GET /api/v1/x/trends`) and its `/api/v1/trends` alias, community info and analytics (`GET /api/v1/x/communities/{id}/info`, `GET /api/v1/x/communities/{id}/analytics`), list info (`GET /api/v1/x/lists/{id}`), broadcast (`GET /api/v1/x/broadcasts/{id}`), Space and Space replay (`GET /api/v1/x/spaces/{id}`, `GET /api/v1/x/spaces/{id}/replay`), and 7 sports routes under `/api/v1/x/sports/{league}/games`.
+Direct MPP HTTP 402 covers only the 21 fixed-price `x-payment-info` GET routes in Xquik's OpenAPI spec.
+Those routes are single tweet (`GET /api/v1/x/tweets/{id}`), tweet embed (`GET /api/v1/x/tweets/{id}/embed`), tweet translation (`GET /api/v1/x/tweets/{id}/translation`), user profile (`GET /api/v1/x/users/{id}`), follow check (`GET /api/v1/x/followers/check`), X Article (`GET /api/v1/x/articles/{tweetId}` at USD 0.00075), trends (`GET /api/v1/x/trends`) and its `/api/v1/trends` alias, community info and analytics (`GET /api/v1/x/communities/{id}/info`, `GET /api/v1/x/communities/{id}/analytics`), list info (`GET /api/v1/x/lists/{id}`), broadcast (`GET /api/v1/x/broadcasts/{id}`), Space and Space replay (`GET /api/v1/x/spaces/{id}`, `GET /api/v1/x/spaces/{id}/replay`), and 7 sports routes under `/api/v1/x/sports/{league}/games`.
 The 20 non-article direct MPP routes cost USD 0.00015 each.
 Direct MPP does not cover tweet search, user search, or timelines.
 Use a prepaid Guest Wallet or an Xquik API key for search and timeline reads.
@@ -292,9 +293,8 @@ bin/check-local
 
 ### Do I need an X (Twitter) developer account?
 
-No. Run Twitter search without account credentials using 1 Xquik API key.
-Public reads and search run on Xquik's own infrastructure.
-Connected X (Twitter) accounts serve only posting and write actions such as creating posts, replies, likes, reposts, bookmarks, follows, and direct messages.
+No. Public reads need only an Xquik API key or a prepaid guest wallet.
+Posting and other writes need a connected X account.
 
 ### Is this the official X (Twitter) API?
 
@@ -323,11 +323,11 @@ Hermes Tweet calls that API, not the official X API.
 - [X (Twitter) scraper API and X (Twitter) MCP server](https://github.com/Xquik-dev/x-twitter-scraper) with REST, MCP, and Skill.
 - X (Twitter) API SDKs for [TypeScript](https://github.com/Xquik-dev/x-twitter-scraper-typescript), [Python](https://github.com/Xquik-dev/x-twitter-scraper-python), [Go](https://github.com/Xquik-dev/x-twitter-scraper-go), and [Ruby](https://github.com/Xquik-dev/x-twitter-scraper-ruby).
 - X (Twitter) API SDKs for [Java](https://github.com/Xquik-dev/x-twitter-scraper-java), [Kotlin](https://github.com/Xquik-dev/x-twitter-scraper-kotlin), [C#](https://github.com/Xquik-dev/x-twitter-scraper-csharp), and [PHP](https://github.com/Xquik-dev/x-twitter-scraper-php).
-- [X (Twitter) CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli).
+- [Twitter CLI & X CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli).
 - [X (Twitter) advanced search operators](https://github.com/Xquik-dev/x-twitter-advanced-search) and the [X (Twitter) API alternative skill](https://github.com/Xquik-dev/x-api).
 - X (Twitter) agent plugin for [OpenClaw](https://github.com/Xquik-dev/tweetclaw) and the [X (Twitter) API documentation source](https://github.com/Xquik-dev/xquik-docs).
 - X (Twitter) integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Prefect](https://github.com/Xquik-dev/prefect-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack), [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik), [Terraform](https://github.com/Xquik-dev/terraform-provider-x-twitter-scraper), [Convex](https://github.com/Xquik-dev/xquik-convex), [Supabase](https://github.com/Xquik-dev/xquik-supabase), and [Strapi](https://github.com/Xquik-dev/strapi-plugin-xquik).
-- X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/xquik-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode), and [Raycast](https://github.com/Xquik-dev/xquik-raycast).
+- X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/x-twitter-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode), and [Raycast](https://github.com/Xquik-dev/xquik-raycast).
 - [Xquik X API and Twitter scraper](https://xquik.com) and the [X (Twitter) API documentation](https://docs.xquik.com/api-reference/overview).
 
 ## License
