@@ -46,12 +46,12 @@ and Hermes plugin enablement. Direct Xquik MCP users should add
 path](https://docs.xquik.com/mcp/overview#client-compatibility). OAuth-capable
 clients complete OAuth 2.1 in their client.
 
-Affected Codex releases discard the RFC 9207 `iss` callback value even though
-Xquik returns it. If Codex reports
+Older Codex releases discard the RFC 9207 `iss` callback value even though Xquik
+returns it. If an older Codex release reports
 `Authorization server response missing required issuer: expected https://xquik.com`,
-use `XQUIK_API_KEY` through the Codex `bearer_token_env_var` setting. Follow the
-[Codex OAuth troubleshooting guide](https://docs.xquik.com/guides/troubleshooting#codex-oauth-issuer-validation-error)
-and track [openai/codex#31573](https://github.com/openai/codex/issues/31573).
+upgrade to Codex CLI 0.147.0 or later. If an upgrade is unavailable, set
+`XQUIK_API_KEY` through the Codex `bearer_token_env_var` setting and follow the
+[Codex API key authentication guide](https://docs.xquik.com/mcp/overview#codex-api-key-authentication).
 
 **Claude marketplace bridges.**
 Keep bridges that install Claude plugin marketplaces from a different agent
