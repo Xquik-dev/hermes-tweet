@@ -28,7 +28,9 @@ Before you call `tweet_action`, state and confirm these items.
 
 Approval for one operation does not authorize retries, related operations, or
 future scheduled runs. Stop after policy, authentication, validation, or
-account-state failures.
+account-state failures. Non-GET calls through `tweet_action` send an
+`Idempotency-Key` header automatically and reuse it on transient retries. Pass
+`idempotency_key` to supply your own key.
 
 ## Runtime interfaces
 

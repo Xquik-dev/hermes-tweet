@@ -5,7 +5,7 @@ allowed-tools:
   - tweet_explore
   - tweet_read
   - tweet_action
-version: 0.1.18
+version: 0.1.19
 author: Burak Bayır (@burak-bayir), Xquik
 license: MIT
 compatibility: Requires Hermes Agent plugin support and Xquik API access.
@@ -23,7 +23,7 @@ tags:
   - social-media
   - automation
 metadata:
-  version: 0.1.18
+  version: 0.1.19
   author: Xquik
   tags:
     - hermes-agent
@@ -150,6 +150,8 @@ or media actions.
 - Do not use account connection, re-authentication, API key, billing, credit top-up, or support-ticket endpoints.
 - Summarize every write, DM, follow, profile edit, monitor, webhook, extraction,
   or draw first. Only call `tweet_action` after user approval.
+- Writes send an `Idempotency-Key` header automatically. Pass `idempotency_key`
+  only to reuse your own key on an identical retry.
 
 ## Known risks and mitigations
 

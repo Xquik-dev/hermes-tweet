@@ -99,6 +99,10 @@ Monitor @NASA for new posts and show me each one.
 Twitter bots, posts, replies, and follower exports run through `tweet_action`.
 Use Twitter automation tools safely because the bundled skill asks approval before each action.
 Actions stay off until you enable them, including every post on X.
+Every write through `tweet_action` sends an `Idempotency-Key` header.
+Hermes Tweet generates 1 UUID v4 key per write action when you omit `idempotency_key`.
+Transient retries reuse that same key so a retry never posts twice.
+Pass your own `idempotency_key` of 1 to 255 visible ASCII characters when you retry an action across calls.
 
 ```text
 Post "Launch day" from my connected X account.
@@ -173,6 +177,7 @@ Restart Hermes after you change environment variables.
 - Binary downloads stay outside the agent catalog. Use REST for those files.
 - Action-gated endpoints and write actions use `tweet_action`.
 - `tweet_action` requires `HERMES_TWEET_ENABLE_ACTIONS=true`.
+- Non-GET requests send an `Idempotency-Key` header automatically, and transient retries reuse the same key.
 
 Without an API key, Hermes exposes only `tweet_explore`.
 
