@@ -108,6 +108,10 @@ def test_register_keeps_official_hermes_plugin_gates_aligned() -> None:
     assert "copied API URL" in action_path_description
     assert lookup(action_properties, "query", "propertyNames") == nonblank_property_names
     assert lookup(action_properties, "method", "default") == "POST"
+    assert lookup(action_properties, "idempotency_key", "type") == "string"
+    assert lookup(action_properties, "idempotency_key", "minLength") == 1
+    assert lookup(action_properties, "idempotency_key", "maxLength") == 255
+    assert lookup(action_properties, "idempotency_key", "pattern") == "^[!-~]{1,255}$"
     assert lookup(action_properties, "reason", "minLength") == 1
     assert lookup(action_properties, "reason", "pattern") == "\\S"
 

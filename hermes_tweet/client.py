@@ -5,6 +5,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import time
+import uuid
 from math import isfinite
 from typing import TYPE_CHECKING, TypeAlias, TypeGuard
 
@@ -18,8 +21,15 @@ JsonValue: TypeAlias = str | int | float | bool | list["JsonValue"] | dict[str, 
 API_V1_PREFIX = "/api/v1/"
 DEFAULT_BASE_URL = "https://xquik.com"
 TIMEOUT_SECONDS = 30.0
+DEFAULT_MAX_RETRIES = 2
+RETRY_BASE_DELAY_SECONDS = 0.25
+MAX_RETRY_DELAY_SECONDS = 5.0
+RETRYABLE_STATUS_CODES: frozenset[int] = frozenset({408, 429, 500, 502, 503, 504})
+IDEMPOTENCY_KEY_PATTERN = re.compile(r"^[!-~]{1,255}$")
+INVALID_IDEMPOTENCY_KEY_ERROR = "Invalid idempotency key. Use 1 to 255 visible ASCII characters."
 
 _decode_json: Callable[[bytes], JsonValue] = json.loads
+_sleep: Callable[[float], None] = time.sleep
 
 
 def _env_text(name: str, default: str = "") -> str:
@@ -57,6 +67,29 @@ def normalize_query_params(value: object) -> dict[str, str] | None:
     return output or None
 
 
+def normalize_idempotency_key(value: object) -> tuple[str | None, str]:
+    if value is None:
+        return None, ""
+    if not isinstance(value, str) or not IDEMPOTENCY_KEY_PATTERN.fullmatch(value):
+        return None, INVALID_IDEMPOTENCY_KEY_ERROR
+    return value, ""
+
+
+def generate_idempotency_key() -> str:
+    return str(uuid.uuid4())
+
+
+def _resolve_idempotency_key(method: str, value: object) -> tuple[str | None, str]:
+    provided, error = normalize_idempotency_key(value)
+    if error:
+        return None, error
+    if provided is not None:
+        return provided, ""
+    if method != "GET":
+        return generate_idempotency_key(), ""
+    return None, ""
+
+
 def base_url() -> str:
     return _env_text("XQUIK_BASE_URL", DEFAULT_BASE_URL).rstrip("/") + "/"
 
@@ -73,7 +106,12 @@ def action_enabled() -> bool:
     return check_api_available() and _env_text("HERMES_TWEET_ENABLE_ACTIONS").lower() == "true"
 
 
-def build_headers(key: str, *, has_body: bool) -> dict[str, str]:
+def build_headers(
+    key: str,
+    *,
+    has_body: bool,
+    idempotency_key: str | None = None,
+) -> dict[str, str]:
     headers: dict[str, str] = {}
     if key.startswith("xq_"):
         headers["x-api-key"] = key
@@ -81,6 +119,8 @@ def build_headers(key: str, *, has_body: bool) -> dict[str, str]:
         headers["authorization"] = f"Bearer {key}"
     if has_body:
         headers["content-type"] = "application/json"
+    if idempotency_key:
+        headers["Idempotency-Key"] = idempotency_key
     return headers
 
 
@@ -121,11 +161,70 @@ def _response_payload(response: httpx.Response) -> JsonValue:
     return payload
 
 
+def _should_retry(response: httpx.Response) -> bool:
+    headers: Mapping[str, str] = response.headers
+    directive = headers.get("x-should-retry", "").strip().lower()
+    if directive == "true":
+        return True
+    if directive == "false":
+        return False
+    return response.status_code in RETRYABLE_STATUS_CODES
+
+
+def _retry_delay(attempt: int, response: httpx.Response | None) -> float:
+    if response is not None:
+        headers: Mapping[str, str] = response.headers
+        raw_after = headers.get("retry-after", "").strip()
+        if raw_after:
+            try:
+                parsed = float(raw_after)
+            except ValueError:
+                parsed = -1.0
+            if isfinite(parsed) and parsed >= 0.0:
+                return min(parsed, MAX_RETRY_DELAY_SECONDS)
+    return min(RETRY_BASE_DELAY_SECONDS * (1 << attempt), MAX_RETRY_DELAY_SECONDS)
+
+
+def _send_with_retries(
+    method: str,
+    url: str,
+    params: dict[str, str] | None,
+    body: object,
+    headers: dict[str, str],
+) -> JsonValue:
+    attempt = 0
+    with httpx.Client(timeout=TIMEOUT_SECONDS) as client:
+        while True:
+            try:
+                response = client.request(
+                    method=method,
+                    url=url,
+                    params=params,
+                    json=body,
+                    headers=headers,
+                )
+            except httpx.HTTPError:
+                if attempt >= DEFAULT_MAX_RETRIES:
+                    return {
+                        "success": False,
+                        "error": "Network request failed. Check the connection and retry.",
+                    }
+                _sleep(_retry_delay(attempt, None))
+                attempt += 1
+                continue
+            if response.is_success or attempt >= DEFAULT_MAX_RETRIES or not _should_retry(response):
+                return _response_payload(response)
+            _sleep(_retry_delay(attempt, response))
+            attempt += 1
+
+
 def request(
     method: object,
     path: object,
     query: object = None,
     body: object = None,
+    *,
+    idempotency_key: object = None,
 ) -> JsonValue:
     normalized_method = _request_text(method).upper() or "GET"
     normalized_path = _request_text(path)
@@ -148,22 +247,16 @@ def request(
             "error": "API key missing. Set XQUIK_API_KEY in the runtime environment.",
         }
 
-    url = base_url() + normalized_path.lstrip("/")
-    try:
-        with httpx.Client(timeout=TIMEOUT_SECONDS) as client:
-            response = client.request(
-                method=normalized_method,
-                url=url,
-                params=params,
-                json=body,
-                headers=build_headers(key, has_body=body is not None),
-            )
-        return _response_payload(response)
-    except httpx.HTTPError:
+    resolved_key, key_error = _resolve_idempotency_key(normalized_method, idempotency_key)
+    if key_error:
         return {
             "success": False,
-            "error": "Network request failed. Check the connection and retry.",
+            "error": key_error,
         }
+
+    url = base_url() + normalized_path.lstrip("/")
+    headers = build_headers(key, has_body=body is not None, idempotency_key=resolved_key)
+    return _send_with_retries(normalized_method, url, params, body, headers)
 
 
 def dumps(data: object) -> str:

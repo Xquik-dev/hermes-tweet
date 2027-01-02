@@ -135,6 +135,7 @@ def call_action(args: object, **_: object) -> str:
                 catalog_path,
                 query=normalize_query_params(tool_args.get("query")),
                 body=tool_args.get("body"),
+                idempotency_key=tool_args.get("idempotency_key"),
             )
         )
     except Exception:

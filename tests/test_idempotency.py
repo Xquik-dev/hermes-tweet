@@ -11,8 +11,10 @@ from dataclasses import dataclass, field
 from http.server import ThreadingHTTPServer
 from typing import TYPE_CHECKING, Self
 
+import httpx
 from typing_extensions import override
 
+from hermes_tweet import client
 from hermes_tweet.tools import call_action, call_read
 
 if TYPE_CHECKING:
@@ -98,10 +100,8 @@ class StandInState:
         self.requests.append(RecordedRequest(method, path, idempotency_key, body))
         if method == "GET":
             return 200, {}, {"tweets": []}
-        if idempotency_key is None:
-            return 400, {}, {"error": "missing_idempotency_key"}
-        if not VISIBLE_ASCII_KEY.fullmatch(idempotency_key):
-            return 400, {}, {"error": "invalid_idempotency_key"}
+        if idempotency_key is None or not VISIBLE_ASCII_KEY.fullmatch(idempotency_key):
+            return 400, {}, {"error": "missing_or_invalid_idempotency_key"}
         return self._handle_write(idempotency_key, body)
 
 
@@ -110,8 +110,6 @@ def _make_handler(state: StandInState) -> type[socketserver.StreamRequestHandler
         @override
         def handle(self) -> None:
             request_line = self.rfile.readline().decode("iso-8859-1").strip()
-            if not request_line:
-                return
             parts = request_line.split(" ", 2)
             method = parts[0]
             path = parts[1].split("?", 1)[0]
@@ -174,13 +172,20 @@ def _decode_object(raw: str) -> dict[str, JsonValue]:
     return parsed
 
 
+def _configure(monkeypatch: pytest.MonkeyPatch, base_url: str) -> list[float]:
+    sleeps: list[float] = []
+    monkeypatch.setenv("XQUIK_BASE_URL", base_url)
+    monkeypatch.setenv("XQUIK_API_KEY", "xq_test")
+    monkeypatch.setenv("HERMES_TWEET_ENABLE_ACTIONS", "true")
+    monkeypatch.setattr(client, "_sleep", sleeps.append)
+    return sleeps
+
+
 def test_post_retry_reuses_same_idempotency_key_and_creates_one_tweet(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     with StandInServer() as server:
-        monkeypatch.setenv("XQUIK_BASE_URL", server.base_url)
-        monkeypatch.setenv("XQUIK_API_KEY", "xq_test")
-        monkeypatch.setenv("HERMES_TWEET_ENABLE_ACTIONS", "true")
+        sleeps = _configure(monkeypatch, server.base_url)
         server.state.scripted.append(
             ScriptedResponse(
                 status=503,
@@ -203,6 +208,7 @@ def test_post_retry_reuses_same_idempotency_key_and_creates_one_tweet(
 
         assert result["id"] == "1"
         assert result["idempotent"] is True
+        assert sleeps == [0.0]
         assert len(server.state.created_tweets) == 1
         assert len(server.state.requests) == 2
         first_key = server.state.requests[0].idempotency_key
@@ -212,16 +218,116 @@ def test_post_retry_reuses_same_idempotency_key_and_creates_one_tweet(
         assert second_key == first_key
 
 
+def test_connection_drop_retry_reuses_same_idempotency_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with StandInServer() as server:
+        sleeps = _configure(monkeypatch, server.base_url)
+        server.state.scripted.append(
+            ScriptedResponse(
+                status=500,
+                payload={},
+                record_before_error=True,
+                drop_connection=True,
+            )
+        )
+
+        result = _decode_object(
+            call_action(
+                {
+                    "path": "/api/v1/x/tweets",
+                    "method": "POST",
+                    "body": {"text": "Dropped once"},
+                    "reason": "Post despite dropped connection",
+                }
+            )
+        )
+
+        assert result["id"] == "1"
+        assert result["idempotent"] is True
+        assert sleeps == [0.25]
+        assert len(server.state.created_tweets) == 1
+        assert len(server.state.requests) == 2
+        assert server.state.requests[0].idempotency_key == server.state.requests[1].idempotency_key
+
+
+def test_caller_key_reused_on_retry_and_stops_on_conflict(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with StandInServer() as server:
+        _configure(monkeypatch, server.base_url)
+        server.state.scripted.append(
+            ScriptedResponse(
+                status=409,
+                payload={"error": "idempotency_in_progress"},
+                headers={"Retry-After": "0", "x-should-retry": "true"},
+            )
+        )
+
+        first = _decode_object(
+            call_action(
+                {
+                    "path": "/api/v1/x/tweets",
+                    "method": "POST",
+                    "body": {"text": "Exact post"},
+                    "idempotency_key": "caller-key-1",
+                    "reason": "Post with caller key",
+                }
+            )
+        )
+        replay = _decode_object(
+            call_action(
+                {
+                    "path": "/api/v1/x/tweets",
+                    "method": "POST",
+                    "body": {"text": "Exact post"},
+                    "idempotency_key": "caller-key-1",
+                    "reason": "Retry with same caller key",
+                }
+            )
+        )
+        conflict = _decode_object(
+            call_action(
+                {
+                    "path": "/api/v1/x/tweets",
+                    "method": "POST",
+                    "body": {"text": "Different post"},
+                    "idempotency_key": "caller-key-1",
+                    "reason": "Reuse key with different body",
+                }
+            )
+        )
+
+        assert first["id"] == "1"
+        assert replay["id"] == "1"
+        assert replay["idempotent"] is True
+        assert conflict["status_code"] == 409
+        assert len(server.state.created_tweets) == 1
+        assert [req.idempotency_key for req in server.state.requests] == [
+            "caller-key-1",
+            "caller-key-1",
+            "caller-key-1",
+            "caller-key-1",
+        ]
+
+
 def test_distinct_posts_generate_distinct_keys_and_reads_omit_key(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     with StandInServer() as server:
-        monkeypatch.setenv("XQUIK_BASE_URL", server.base_url)
-        monkeypatch.setenv("XQUIK_API_KEY", "xq_test")
-        monkeypatch.setenv("HERMES_TWEET_ENABLE_ACTIONS", "true")
+        _configure(monkeypatch, server.base_url)
 
+        raw_missing = httpx.post(
+            f"{server.base_url}/api/v1/x/tweets",
+            content=b'{"text": "Missing key"}',
+            headers={"content-type": "application/json"},
+            timeout=5.0,
+        )
         read_result = _decode_object(
             call_read({"path": "/api/v1/x/tweets/search", "query": {"q": "xquik"}})
+        )
+        private_get = _decode_object(
+            call_action({"path": "/api/v1/drafts", "method": "GET", "reason": "List drafts"})
         )
         first_post = _decode_object(
             call_action(
@@ -233,24 +339,50 @@ def test_distinct_posts_generate_distinct_keys_and_reads_omit_key(
                 }
             )
         )
-        second_post = _decode_object(
+        patch_action = _decode_object(
+            call_action(
+                {
+                    "path": "/api/v1/x/profile",
+                    "method": "PATCH",
+                    "body": {"bio": "Updated"},
+                    "reason": "Update bio",
+                }
+            )
+        )
+        delete_action = _decode_object(
+            call_action(
+                {
+                    "path": "/api/v1/x/tweets/1",
+                    "method": "DELETE",
+                    "reason": "Delete tweet 1",
+                }
+            )
+        )
+        invalid_key = _decode_object(
             call_action(
                 {
                     "path": "/api/v1/x/tweets",
                     "method": "POST",
-                    "body": {"text": "Second post"},
-                    "reason": "Post second tweet",
+                    "body": {"text": "Bad key"},
+                    "idempotency_key": "has space",
+                    "reason": "Invalid caller key",
                 }
             )
         )
 
+        assert raw_missing.status_code == 400
         assert read_result == {"tweets": []}
+        assert private_get == {"tweets": []}
         assert first_post["id"] == "1"
-        assert second_post["id"] == "2"
-        assert len(server.state.created_tweets) == 2
-        assert server.state.requests[0].idempotency_key is None
-        first_key = server.state.requests[1].idempotency_key
-        second_key = server.state.requests[2].idempotency_key
-        assert first_key is not None
-        assert second_key is not None
-        assert first_key != second_key
+        assert patch_action["id"] == "2"
+        assert delete_action["id"] == "3"
+        assert invalid_key == {
+            "success": False,
+            "error": client.INVALID_IDEMPOTENCY_KEY_ERROR,
+        }
+        assert len(server.state.requests) == 6
+        assert server.state.requests[1].idempotency_key is None
+        assert server.state.requests[2].idempotency_key is None
+        write_keys = [req.idempotency_key for req in server.state.requests[3:]]
+        assert all(key is not None and UUID_V4_PATTERN.fullmatch(key) for key in write_keys)
+        assert len(set(write_keys)) == 3

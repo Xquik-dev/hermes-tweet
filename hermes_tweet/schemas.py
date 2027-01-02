@@ -118,6 +118,17 @@ TWEET_ACTION: dict[str, JsonValue] = {
                 "description": "JSON request body.",
                 "type": ["object", "array", "string", "number", "boolean", "null"],
             },
+            "idempotency_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255,
+                "pattern": "^[!-~]{1,255}$",
+                "description": (
+                    "Optional Idempotency-Key header with 1 to 255 visible ASCII characters. "
+                    "Generated automatically for writes when omitted. "
+                    "Reuse only for an identical retry."
+                ),
+            },
             "reason": {
                 "type": "string",
                 "minLength": 1,
