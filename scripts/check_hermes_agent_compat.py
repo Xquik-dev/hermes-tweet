@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 USER_AGENT: Final = "HermesTweetHermesAgentCompat/1.0"
 LATEST_RELEASE_URL: Final = "https://api.github.com/repos/NousResearch/hermes-agent/releases/latest"
 SOURCE_URL: Final = "https://raw.githubusercontent.com/NousResearch/hermes-agent"
-REVIEWED_RELEASE: Final = "v1.1.2"
+REVIEWED_RELEASE: Final = "v1.1.3"
 DEVELOPMENT_BRANCH: Final = "main"
 DOC_TIMEOUT_SECONDS: Final = 30.0
 RETRY_DELAYS_SECONDS: Final = (2.0, 8.0)
@@ -103,7 +103,7 @@ PAGE_CHECKS: Final = (
 SOURCE_CHECKS: Final = (
     SourceCheck(
         path="hermes_cli/plugins.py",
-        expected_sha="791454ed56d4e3ab763cc5d125b97419bd460b5d",
+        expected_sha="f877deed1fe48e6b4d89e1c4abbd0a48d69bb6f7",
         required_terms=(
             "ENTRY_POINTS_GROUP",
             "discover_entrypoint_manifests",
@@ -115,7 +115,7 @@ SOURCE_CHECKS: Final = (
     ),
     SourceCheck(
         path="hermes_cli/plugins_context.py",
-        expected_sha="b42b11c10d30d732e3d61a8851dbae0e7a0d1207",
+        expected_sha="106f609225f6e489fd1d94c4d183733bc883e22f",
         required_terms=(
             "def register_tool",
             "def register_command",
@@ -136,7 +136,7 @@ SOURCE_CHECKS: Final = (
     ),
     SourceCheck(
         path="tools/registry.py",
-        expected_sha="a19f6a811d3271edc7a3134c8c826319ece0de6f",
+        expected_sha="b89ddd1ecca9f4ab3194c7e310ba8de92a20b8b9",
         required_terms=(
             "check_fn",
             "requires_env",
@@ -148,7 +148,7 @@ SOURCE_CHECKS: Final = (
     ),
     SourceCheck(
         path="hermes_cli/plugins_cmd.py",
-        expected_sha="9bfa5263ab4410d784cc606cbb4ed03e16357b6d",
+        expected_sha="8c3d1117ea5d26befe0cdf4a35b4286c65a79852",
         required_terms=(
             "_resolve_plugin_key",
             "_scan_plugin_tree",
@@ -163,7 +163,7 @@ SOURCE_CHECKS: Final = (
     ),
     SourceCheck(
         path="hermes_cli/plugins_cmd_install.py",
-        expected_sha="7cd960f2ecac749fd162f720e24ed4902a7aeaf3",
+        expected_sha="54b5fc212b46ffdad38d7665c799a18aa0a8291a",
         required_terms=(
             "def cmd_install",
             "_prompt_plugin_env_vars",
@@ -186,7 +186,7 @@ SOURCE_CHECKS: Final = (
     ),
     SourceCheck(
         path="pm/plugin_declarations.py",
-        expected_sha="47eeb0ad3bc80040131b1aa009fab2f0cf974440",
+        expected_sha="2eeb24edb9407c7a6c41b685021da75c0fcc3fee",
         required_terms=(
             "python_runtime",
             "external",
