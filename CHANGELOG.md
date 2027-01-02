@@ -3,6 +3,12 @@
 Earlier releases are listed on the
 [GitHub releases page](https://github.com/Xquik-dev/hermes-tweet/releases).
 
+## 0.1.19
+
+- Send an `Idempotency-Key` header on every non-GET request in `hermes_tweet.client.request` and `tweet_action`. Generate 1 UUID v4 key per write action when omitted, reuse the same key across transient retries, and accept a caller-supplied `idempotency_key` of 1 to 255 visible ASCII characters.
+- Update the Hermes Agent compatibility lock to v1.1.3.
+- Thanks to [byfor](https://x.com/byfor88) for reporting the missing `Idempotency-Key` header on writes.
+
 ## 0.1.18
 
 - `tweet_read` and `tweet_action` now check path IDs more strictly. Standard IDs, handles, and encoded links work as before.

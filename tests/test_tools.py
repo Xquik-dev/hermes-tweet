@@ -453,8 +453,16 @@ def test_action_success(monkeypatch: pytest.MonkeyPatch) -> None:
         path: str,
         query: dict[str, str] | None = None,
         body: object | None = None,
+        *,
+        idempotency_key: object = None,
     ) -> dict[str, object]:
-        return {"method": method, "path": path, "query": query, "body": body}
+        return {
+            "method": method,
+            "path": path,
+            "query": query,
+            "body": body,
+            "idempotency_key": idempotency_key,
+        }
 
     monkeypatch.setattr(tools, "action_enabled", lambda: True)
     monkeypatch.setattr(tools, "request", fake_request)
@@ -473,6 +481,7 @@ def test_action_success(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert result == {
         "body": {"text": "hello"},
+        "idempotency_key": None,
         "method": "POST",
         "path": "/api/v1/x/tweets",
         "query": {"dry": "true", "preview": "false"},
@@ -487,8 +496,16 @@ def test_action_defaults_missing_or_malformed_method_to_post(
         path: str,
         query: dict[str, str] | None = None,
         body: object | None = None,
+        *,
+        idempotency_key: object = None,
     ) -> dict[str, object]:
-        return {"method": method, "path": path, "query": query, "body": body}
+        return {
+            "method": method,
+            "path": path,
+            "query": query,
+            "body": body,
+            "idempotency_key": idempotency_key,
+        }
 
     monkeypatch.setattr(tools, "action_enabled", lambda: True)
     monkeypatch.setattr(tools, "request", fake_request)
@@ -503,6 +520,7 @@ def test_action_defaults_missing_or_malformed_method_to_post(
         )
     ) == {
         "body": {"text": "hello"},
+        "idempotency_key": None,
         "method": "POST",
         "path": "/api/v1/compose",
         "query": None,
@@ -521,6 +539,7 @@ def test_action_defaults_missing_or_malformed_method_to_post(
 
     assert result == {
         "body": {"text": "hello"},
+        "idempotency_key": None,
         "method": "POST",
         "path": "/api/v1/compose",
         "query": None,
@@ -533,8 +552,16 @@ def test_action_normalizes_path_values(monkeypatch: pytest.MonkeyPatch) -> None:
         path: str,
         query: dict[str, str] | None = None,
         body: object | None = None,
+        *,
+        idempotency_key: object = None,
     ) -> dict[str, object]:
-        return {"method": method, "path": path, "query": query, "body": body}
+        return {
+            "method": method,
+            "path": path,
+            "query": query,
+            "body": body,
+            "idempotency_key": idempotency_key,
+        }
 
     monkeypatch.setattr(tools, "action_enabled", lambda: True)
     monkeypatch.setattr(tools, "request", fake_request)
@@ -543,6 +570,7 @@ def test_action_normalizes_path_values(monkeypatch: pytest.MonkeyPatch) -> None:
         call_action(
             {
                 "body": {"text": "hello"},
+                "idempotency_key": "post-1",
                 "method": "POST",
                 "path": " /api/v1/x/tweets ",
                 "reason": "test",
@@ -552,6 +580,7 @@ def test_action_normalizes_path_values(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert result == {
         "body": {"text": "hello"},
+        "idempotency_key": "post-1",
         "method": "POST",
         "path": "/api/v1/x/tweets",
         "query": None,
@@ -566,8 +595,16 @@ def test_action_normalizes_copied_endpoint_url_before_request(
         path: str,
         query: dict[str, str] | None = None,
         body: object | None = None,
+        *,
+        idempotency_key: object = None,
     ) -> dict[str, object]:
-        return {"method": method, "path": path, "query": query, "body": body}
+        return {
+            "method": method,
+            "path": path,
+            "query": query,
+            "body": body,
+            "idempotency_key": idempotency_key,
+        }
 
     monkeypatch.setattr(tools, "action_enabled", lambda: True)
     monkeypatch.setattr(tools, "request", fake_request)
@@ -583,6 +620,7 @@ def test_action_normalizes_copied_endpoint_url_before_request(
         )
     ) == {
         "body": {"text": "hello"},
+        "idempotency_key": None,
         "method": "POST",
         "path": "/api/v1/x/tweets",
         "query": None,
@@ -632,8 +670,16 @@ def test_action_allows_private_get_endpoints_when_enabled(
         path: str,
         query: dict[str, str] | None = None,
         body: object | None = None,
+        *,
+        idempotency_key: object = None,
     ) -> dict[str, object]:
-        return {"method": method, "path": path, "query": query, "body": body}
+        return {
+            "method": method,
+            "path": path,
+            "query": query,
+            "body": body,
+            "idempotency_key": idempotency_key,
+        }
 
     monkeypatch.setattr(tools, "action_enabled", lambda: True)
     monkeypatch.setattr(tools, "request", fake_request)
@@ -642,6 +688,7 @@ def test_action_allows_private_get_endpoints_when_enabled(
         call_action({"method": "GET", "path": "/api/v1/drafts", "reason": "review drafts"})
     ) == {
         "body": None,
+        "idempotency_key": None,
         "method": "GET",
         "path": "/api/v1/drafts",
         "query": None,

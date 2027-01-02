@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Self
 
 import httpx
 import pytest
+from typing_extensions import override
 
 from hermes_tweet import client
 from hermes_tweet.client import build_headers
@@ -23,6 +24,39 @@ def test_build_headers_uses_bearer_for_other_tokens() -> None:
     assert build_headers("token", has_body=True) == {
         "authorization": "Bearer token",
         "content-type": "application/json",
+    }
+
+
+def test_build_headers_adds_idempotency_key() -> None:
+    assert build_headers("xq_test", has_body=True, idempotency_key="post-1") == {
+        "x-api-key": "xq_test",
+        "content-type": "application/json",
+        "Idempotency-Key": "post-1",
+    }
+
+
+def test_normalize_idempotency_key_validates_visible_ascii() -> None:
+    assert client.normalize_idempotency_key(None) == (None, "")
+    assert client.normalize_idempotency_key("post-2027-01-02") == ("post-2027-01-02", "")
+    assert client.normalize_idempotency_key("") == (None, client.INVALID_IDEMPOTENCY_KEY_ERROR)
+    assert client.normalize_idempotency_key("bad key") == (
+        None,
+        client.INVALID_IDEMPOTENCY_KEY_ERROR,
+    )
+    assert client.normalize_idempotency_key("a" * 256) == (
+        None,
+        client.INVALID_IDEMPOTENCY_KEY_ERROR,
+    )
+    assert client.normalize_idempotency_key(123) == (None, client.INVALID_IDEMPOTENCY_KEY_ERROR)
+
+
+def test_request_rejects_invalid_idempotency_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("XQUIK_API_KEY", "xq_test")
+    monkeypatch.setattr(httpx, "Client", None)
+
+    assert client.request("POST", "/api/v1/x/tweets", idempotency_key="has space") == {
+        "success": False,
+        "error": client.INVALID_IDEMPOTENCY_KEY_ERROR,
     }
 
 
@@ -272,10 +306,13 @@ def test_request_returns_text_response(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert client.request("POST", "/api/v1/compose", body={"text": "hello"}) == {"text": "plain"}
     assert FakeClient.last_request is not None
-    assert FakeClient.last_request["headers"] == {
-        "authorization": "Bearer token",
-        "content-type": "application/json",
-    }
+    headers = FakeClient.last_request["headers"]
+    assert client.is_mapping(headers)
+    assert headers["authorization"] == "Bearer token"
+    assert headers["content-type"] == "application/json"
+    idempotency_key = headers["Idempotency-Key"]
+    assert isinstance(idempotency_key, str)
+    assert client.IDEMPOTENCY_KEY_PATTERN.fullmatch(idempotency_key)
 
 
 def test_request_rejects_binary_response(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -313,8 +350,10 @@ def test_request_returns_api_error(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_request_returns_http_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    sleeps: list[float] = []
     monkeypatch.setenv("XQUIK_API_KEY", "xq_test")
     monkeypatch.setattr(httpx, "Client", FakeClient)
+    monkeypatch.setattr(client, "_sleep", sleeps.append)
     FakeClient.response = None
     FakeClient.error = httpx.ConnectError("network down")
 
@@ -322,6 +361,45 @@ def test_request_returns_http_error(monkeypatch: pytest.MonkeyPatch) -> None:
         "success": False,
         "error": "Network request failed. Check the connection and retry.",
     }
+    assert sleeps == [0.25, 0.5]
+
+
+def test_request_honors_retry_after_and_clamps_backoff(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sleeps: list[float] = []
+    responses = [
+        httpx.Response(
+            429,
+            headers={"Retry-After": "90"},
+            content=b'{"error": "rate_limit_exceeded"}',
+            request=httpx.Request("POST", "https://xquik.com/api/v1/x/tweets"),
+        ),
+        httpx.Response(
+            503,
+            headers={"Retry-After": "Wed, 21 Oct 2026"},
+            content=b'{"error": "service_unavailable"}',
+            request=httpx.Request("POST", "https://xquik.com/api/v1/x/tweets"),
+        ),
+        httpx.Response(
+            201,
+            content=b'{"id": "1"}',
+            request=httpx.Request("POST", "https://xquik.com/api/v1/x/tweets"),
+        ),
+    ]
+
+    class SequenceClient(FakeClient):
+        @override
+        def request(self, **kwargs: object) -> httpx.Response:
+            FakeClient.last_request = kwargs
+            return responses.pop(0)
+
+    monkeypatch.setenv("XQUIK_API_KEY", "xq_test")
+    monkeypatch.setattr(httpx, "Client", SequenceClient)
+    monkeypatch.setattr(client, "_sleep", sleeps.append)
+
+    assert client.request("POST", "/api/v1/x/tweets", body={"text": "hi"}) == {"id": "1"}
+    assert sleeps == [client.MAX_RETRY_DELAY_SECONDS, 0.5]
 
 
 def test_request_rethrows_unexpected_fake_setup(monkeypatch: pytest.MonkeyPatch) -> None:
