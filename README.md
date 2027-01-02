@@ -205,7 +205,9 @@ Pay-as-you-go credits never expire, unused monthly plan credits carry over, and 
 
 Compare live [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) and X (Twitter) API cost for every route, or check [billing](https://dashboard.xquik.com/en/billing).
 
-Standard X (Twitter) API rate limits allow 500 reads per second and 6,000 changes per minute per account, including connected X write actions.
+Standard X (Twitter) API rate limits allow 500 GET, HEAD, and OPTIONS read requests per second per account across all API keys.
+Resource changes and connected X write actions have no separate Xquik account rate limit.
+X still enforces its own write limits.
 Requests over a limit return HTTP `429` with code `rate_limit_exceeded` and a `Retry-After` header.
 See the [rate limits guide](https://docs.xquik.com/guides/rate-limits) to avoid Twitter rate limit exceeded errors.
 
